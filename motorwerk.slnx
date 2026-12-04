@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="demo/demo.csproj" />
+  <Project Path="motorwerk.host/motorwerk.host.csproj" />
+  <Project Path="motorwerk/motorwerk.csproj" />
+  <Project Path="tests/tests.csproj" />
+</Solution>

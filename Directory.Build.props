@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Debug symbols go inside each .dll/.exe (stack traces keep line numbers, no loose .pdb files). -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+</Project>

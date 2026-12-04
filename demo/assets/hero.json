@@ -1,0 +1,8 @@
+// Sprite sheet description: 16x16 cells, and which cells make each animation.
+{
+  "cell": [16, 16],
+  "animations": {
+    "idle": { "frames": [0, 1], "frameTime": 0.4 },
+    "walk": { "frames": [2, 3], "frameTime": 0.15 }
+  }
+}

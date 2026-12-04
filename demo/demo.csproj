@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- The engine looks for game.dll next to itself by default. -->
+    <AssemblyName>game</AssemblyName>
+    <RootNamespace>Demo</RootNamespace>
+    <HostOutDir>$(MSBuildThisFileDirectory)../motorwerk.host/bin/$(Configuration)/$(TargetFramework)/</HostOutDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The engine is provided by the host at runtime, so don't copy it. -->
+    <ProjectReference Include="..\motorwerk\motorwerk.csproj" Private="false" />
+    <None Include="assets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Drop game.dll and its assets next to the engine so running the host project just works. -->
+  <Target Name="CopyGameToHost" AfterTargets="Build">
+    <ItemGroup>
+      <GameAssets Include="assets/**" />
+    </ItemGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(HostOutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(GameAssets)" DestinationFolder="$(HostOutDir)assets/%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Motorwerk.Engine</AssemblyName>
+    <RootNamespace>Motorwerk</RootNamespace>
+    <!-- Reading assembly metadata from memory for Roslyn in single-file builds. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="SDL3-CS" Version="3.4.20" />
+    <PackageReference Include="SDL3-CS.Native" Version="3.4.2" />
+    <PackageReference Include="SDL3-CS.Native.Image" Version="3.5.0" />
+    <PackageReference Include="SDL3-CS.Native.TTF" Version="3.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bundled default font + licenses, copied next to the engine (and into anything that references it). -->
+    <None Include="fonts/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="icon/motorwerk.png" CopyToOutputDirectory="PreserveNewest" Link="icon/motorwerk.png" />
+    <None Include="../THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="tests" />
+  </ItemGroup>
+
+</Project>

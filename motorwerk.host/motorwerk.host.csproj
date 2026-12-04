@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Motorwerk</AssemblyName>
+    <RootNamespace>Motorwerk.Host</RootNamespace>
+
+    <!-- The .exe icon on Windows. Pass -p:GameIcon=path/to/icon.ico to use a game's icon instead
+         (scripts/publish.* do this automatically from the game's assets/icon.png). -->
+    <ApplicationIcon>$(MSBuildThisFileDirectory)../motorwerk/icon/motorwerk.ico</ApplicationIcon>
+    <ApplicationIcon Condition="'$(GameIcon)' != ''">$(GameIcon)</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- `dotnet publish -r <rid>` produces one self-contained executable (plus fonts/, icon/ and notices beside it). -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <!-- Incremental builds don't notice a different icon file, so force a recompile (and new apphost) when it changes. -->
+  <Target Name="RebuildWhenIconChanges" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_IconStamp>$(IntermediateOutputPath)icon.stamp</_IconStamp>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_IconStamp)" Condition="Exists('$(_IconStamp)')">
+      <Output TaskParameter="Lines" PropertyName="_LastIcon" />
+    </ReadLinesFromFile>
+    <Delete Files="@(IntermediateAssembly);$(AppHostIntermediatePath)" Condition="'$(_LastIcon)' != '$(ApplicationIcon)'" />
+    <WriteLinesToFile File="$(_IconStamp)" Lines="$(ApplicationIcon)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="..\motorwerk\motorwerk.csproj" />
+  </ItemGroup>
+
+</Project>
