@@ -13,11 +13,14 @@ sealed class Level
     public const float Cell = 40;
     public const string WallGlyph = "墙";
     public const string PalaceGlyph = "宫";
+    /// <summary>Trees replace walls in the woods: 木 one tree at the edges, 林 a grove, 森 deep forest.</summary>
+    public const string Tree = "木", Grove = "林", Forest = "森";
 
     readonly bool[,] walls;
     readonly List<(int X, int Y)> spots; // top-left tiles of 2x2 open blocks a player fits in, all connected
-    readonly Noise coinField;
+    readonly Noise coinField, forestField; // forestField: where the woods are (a third noise field)
     readonly bool[,] palace; // tiles inside a 宫: still solid, but drawn empty
+    readonly bool[,] palaceRing; // the 墙 around a 宫, kept as wall (never trees)
     readonly List<Vector2> palaces = [];
 
     public int Cols { get; }
@@ -28,6 +31,7 @@ sealed class Level
         (Cols, Rows) = ((int)(screen.X / Cell), (int)(screen.Y / Cell));
         var wallField = new Noise(seed);
         coinField = new Noise(seed + 1);
+        forestField = new Noise(seed + 2);
         walls = new bool[Cols, Rows];
         for (var x = 0; x < Cols; x++)
         {
@@ -74,12 +78,14 @@ sealed class Level
         // A solid 3x3 of wall with wall all around it (5x5 in all) becomes a 宫 in an empty square.
         // Palaces may share their outer ring but never cover another palace's inside.
         palace = new bool[Cols, Rows];
+        palaceRing = new bool[Cols, Rows];
         for (var x = 0; x + 5 <= Cols; x++)
         {
             for (var y = 0; y + 5 <= Rows; y++)
             {
                 var square = from dx in Enumerable.Range(0, 5) from dy in Enumerable.Range(0, 5) select (X: x + dx, Y: y + dy);
                 if (!square.All(t => walls[t.X, t.Y] && !palace[t.X, t.Y])) continue;
+                foreach (var (sx, sy) in square) palaceRing[sx, sy] = true;
                 for (var dx = 1; dx <= 3; dx++)
                 {
                     for (var dy = 1; dy <= 3; dy++)
@@ -100,9 +106,17 @@ sealed class Level
         }
     }
 
-    /// <summary>Top-left corner of every wall tile drawn as 墙 (palace insides are left out).</summary>
-    public IEnumerable<Vector2> Walls() =>
-        from x in Enumerable.Range(0, Cols) from y in Enumerable.Range(0, Rows) where walls[x, y] && !palace[x, y] select new Vector2(x, y) * Cell;
+    /// <summary>
+    /// Every solid tile to draw (palace insides are left out): its top-left corner and its character.
+    /// Most are 墙; where the forest noise is high they are trees instead, denser the higher it gets.
+    /// Trees block players just like walls.
+    /// </summary>
+    public IEnumerable<(Vector2 At, string Glyph)> Walls() =>
+        from x in Enumerable.Range(0, Cols)
+        from y in Enumerable.Range(0, Rows)
+        where walls[x, y] && !palace[x, y]
+        let woods = palaceRing[x, y] ? -1 : forestField.Fractal(x * 0.12f, y * 0.12f, octaves: 2)
+        select (new Vector2(x, y) * Cell, woods switch { > 0.34f => Forest, > 0.22f => Grove, > 0.1f => Tree, _ => WallGlyph });
 
     /// <summary>Top-left corner of the middle tile of every 宫.</summary>
     public IReadOnlyList<Vector2> Palaces => palaces;

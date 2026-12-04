@@ -1,3 +1,4 @@
+using System.Numerics;
 using SDL3;
 
 namespace Motorwerk;
@@ -5,142 +6,264 @@ namespace Motorwerk;
 /// <summary>Opens the window and runs the game loop. The only place (with SdlRenderer) that talks to SDL.</summary>
 public static class SdlPlatform
 {
-    /// <param name="root">The engine folder: config and game settings live here.</param>
+    /// <param name="gamePath">The game to run, or null for discover mode (a list of games to pick from).</param>
+    /// <param name="root">The engine folder: config, logs and screenshots live here.</param>
     /// <returns>A process exit code.</returns>
-    public static int Run(EngineConfig config, LoadedGame loaded, string root)
+    /// <summary>Sets the window icon from an image file's bytes (the game's icon, from its zip or folder).</summary>
+    static unsafe void SetIcon(nint window, byte[] image)
+    {
+        nint surface;
+        fixed (byte* bytes = image) surface = Image.LoadIO(SDL.IOFromConstMem((nint)bytes, (nuint)image.Length), true);
+        if (surface == 0) return;
+        SDL.SetWindowIcon(window, surface);
+        SDL.DestroySurface(surface);
+    }
+
+    /// <param name="hotReload">With a .csproj game: rebuild it in the background when its project folder changes,
+    /// and swap to the new version when the player presses F5 or clicks the "new version ready" banner.</param>
+    public static int Run(EngineConfig config, string? gamePath, string root, bool hotReload = false)
     {
         if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Gamepad | SDL.InitFlags.Events))
             throw new InvalidOperationException($"SDL_Init failed: {SDL.GetError()}");
-        if (!TTF.Init()) Console.Error.WriteLine($"SDL_ttf failed, using the pixel font: {SDL.GetError()}");
+        if (!TTF.Init()) Log.Warn($"SDL_ttf failed, using the pixel font: {SDL.GetError()}");
 
         var flags = SDL.WindowFlags.Resizable | (config.Fullscreen ? SDL.WindowFlags.Fullscreen : 0);
-        var title = config.Title == new EngineConfig().Title ? loaded.Game.Name : config.Title;
-        if (!SDL.CreateWindowAndRenderer(title, config.Width, config.Height, flags, out var window, out var ren))
+        if (!SDL.CreateWindowAndRenderer(config.Title, config.Width, config.Height, flags, out var window, out var ren))
             throw new InvalidOperationException($"Couldn't create a window: {SDL.GetError()}");
         SDL.SetRenderVSync(ren, config.VSync ? 1 : 0);
         SDL.SetRenderLogicalPresentation(ren, config.Width, config.Height, SDL.RendererLogicalPresentation.Letterbox);
         SDL.SetRenderDrawBlendMode(ren, SDL.BlendMode.Blend);
         SDL.StartTextInput(window);
-
-        var gameIcon = Path.Combine(loaded.Directory, "assets", loaded.Game.Icon);
-        var iconPath = File.Exists(gameIcon) ? gameIcon : Path.Combine(AppContext.BaseDirectory, "icon", "motorwerk.png");
-        var iconSurface = Image.Load(iconPath);
-        if (iconSurface != 0)
-        {
-            SDL.SetWindowIcon(window, iconSurface);
-            SDL.DestroySurface(iconSurface);
-        }
+        var sdl = SDL.GetVersion();
+        Log.Info($"SDL {sdl / 1000000}.{sdl / 1000 % 1000}.{sdl % 1000}: {SDL.GetCurrentVideoDriver()} video, {SDL.GetRendererName(ren)} renderer, "
+            + $"{config.Width}x{config.Height}{(config.Fullscreen ? " fullscreen" : "")}{(config.VSync ? " vsync" : "")}");
 
         // Default text font: motorwerk.json "font" if set, else the bundled Sarasa Gothic.
         // Games can replace it in Init via engine.DefaultFont. Missing font files fall back to the pixel font.
         var font = config.Font is { } f ? new(Path.GetFullPath(f, root)) : Font.BuiltIn;
-        if (!File.Exists(font.Path))
+        if (!File.Exists(font.Name))
         {
-            Console.Error.WriteLine($"Font not found, using the pixel font: {font.Path}");
+            Log.Warn($"Font not found, using the pixel font: {font.Name}");
             font = null;
         }
         // Disposed explicitly below, before SDL shuts down: native handles must not outlive TTF/SDL.
         var renderer = new SdlRenderer(ren, font);
         var audio = SdlAudio.Open();
-        var engine = new Engine(config, renderer,
-            new Assets(Path.Combine(loaded.Directory, "assets"), renderer, audio),
-            GameSettings.Load(Path.GetFullPath(config.GameSettings, root)),
-            SaveStore.ForGame(loaded.Game.Name),
-            audio);
-
-        var input = engine.Input;
         var pads = new (nint Handle, uint Id)[InputState.MaxPads];
-        loaded.Game.Init(engine);
+        var padNames = new string[InputState.MaxPads];
 
-        var autoShot = Environment.GetEnvironmentVariable("MOTORWERK_SCREENSHOT")?.Split(':', 2) is [var n, var p] && int.TryParse(n, out var at)
-            ? (Frame: at, File: p) : (Frame: -1, File: "");
-        var frame = 0;
-        var last = SDL.GetTicksNS();
-        while (engine.Running)
+        // Discover mode: list the games on disk and run the one picked. If it fails to load, the list comes back with the error.
+        var folders = new[] { root, Path.GetFullPath(config.GamesFolder, root) };
+        LoadedGame Picker(string? error)
         {
-            input.BeginFrame();
-            while (SDL.PollEvent(out var ev))
+            var games = GameCatalog.Discover(folders);
+            Log.Info($"Discover mode: {games.Count} game(s) found" + string.Concat(games.Select(g => $"\n  {g.Title} {g.Version} ({g.Path})")));
+            return new(new GamePicker(games, folders, error), root);
+        }
+        LoadedGame Load(string path)
+        {
+            try { return GameLoader.Load(path); }
+            catch (GameLoadException e)
             {
-                switch ((SDL.EventType)ev.Type)
-                {
-                    case SDL.EventType.Quit:
-                        engine.Quit();
-                        break;
-                    case SDL.EventType.KeyDown:
-                        input.KeyEventList.Add((Key)ev.Key.Scancode);
-                        if (config.QuitOnEscape && ev.Key.Scancode == SDL.Scancode.Escape) engine.Quit();
-                        break;
-                    case SDL.EventType.TextInput:
-                        input.TypedText += SDL.PointerToString(ev.Text.Text);
-                        break;
-                    case SDL.EventType.MouseMotion or SDL.EventType.MouseButtonDown or SDL.EventType.MouseButtonUp:
-                        SDL.ConvertEventToRenderCoordinates(ren, ref ev);
-                        if ((SDL.EventType)ev.Type == SDL.EventType.MouseMotion)
-                            input.MousePosition = new(ev.Motion.X, ev.Motion.Y);
-                        else if (ev.Button.Button < input.Mouse.Length)
-                            input.Mouse[ev.Button.Button] = ev.Button.Down;
-                        break;
-                    case SDL.EventType.GamepadAdded:
-                        var slot = Array.FindIndex(pads, p => p.Handle == 0);
-                        if (slot < 0) break; // already 8 players
-                        var handle = SDL.OpenGamepad(ev.GDevice.Which);
-                        if (handle == 0) break;
-                        pads[slot] = (handle, ev.GDevice.Which);
-                        (input.Pads[slot].Connected, input.Pads[slot].Name) = (true, SDL.GetGamepadName(handle) ?? "Gamepad");
-                        Console.WriteLine($"Player {slot + 1}: {input.Pads[slot].Name} connected");
-                        break;
-                    case SDL.EventType.GamepadRemoved:
-                        var gone = Array.FindIndex(pads, p => p.Handle != 0 && p.Id == ev.GDevice.Which);
-                        if (gone < 0) break;
-                        SDL.CloseGamepad(pads[gone].Handle);
-                        pads[gone] = default;
-                        var pad = input.Pads[gone];
-                        pad.Connected = false;
-                        Array.Clear(pad.Now);
-                        Array.Clear(pad.Axes);
-                        Console.WriteLine($"Player {gone + 1}: {pad.Name} disconnected");
-                        break;
-                }
+                Log.Error(e.Message);
+                return Picker(e.Message);
             }
-
-            var keys = SDL.GetKeyboardState(out _);
-            for (var i = 0; i < Math.Min(keys.Length, input.Keys.Length); i++) input.Keys[i] = keys[i];
-            for (var i = 0; i < pads.Length; i++)
-            {
-                if (pads[i].Handle == 0) continue;
-                var pad = input.Pads[i];
-                for (var b = 0; b < pad.Now.Length; b++)
-                    pad.Now[b] = SDL.GetGamepadButton(pads[i].Handle, (SDL.GamepadButton)b);
-                for (var a = 0; a < pad.Axes.Length; a++)
-                {
-                    var v = SDL.GetGamepadAxis(pads[i].Handle, (SDL.GamepadAxis)a) / 32767f;
-                    pad.Axes[a] = Math.Abs(v) < config.Deadzone ? 0 : Math.Clamp(v, -1, 1);
-                }
-            }
-
-            // One update per frame with a capped step: simple, and input edges are never lost or doubled.
-            var now = SDL.GetTicksNS();
-            var dt = Math.Min((now - last) / 1e9f, 0.05f);
-            last = now;
-            engine.Update(dt);
-            (audio as SdlAudio)?.Update();
-            engine.Draw();
-
-            // F12 saves a screenshot; MOTORWERK_SCREENSHOT=<frame>:<file.png> does it automatically (handy for testing).
-            frame++;
-            if (input.Pressed(Key.F12) || frame == autoShot.Frame)
-            {
-                var file = frame == autoShot.Frame ? autoShot.File : Path.Combine(root, "screenshots", $"{DateTime.Now:yyyyMMdd-HHmmss}.png");
-                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
-                var shot = SDL.RenderReadPixels(ren, null);
-                if (shot != 0 && Image.SavePNG(shot, file)) Console.WriteLine($"Screenshot saved: {file}");
-                SDL.DestroySurface(shot);
-            }
-            SDL.RenderPresent(ren);
-            if (!config.VSync) SDL.Delay(1);
         }
 
-        loaded.Game.OnExit(engine);
+        var loaded = gamePath is null ? Picker(null)
+            : File.Exists(gamePath) ? Load(gamePath)
+            : Picker($"Game not found: {gamePath}");
+        var (closed, picked) = (false, false);
+
+        // Hot reload: any change in the project folder (except bin/ and obj/, the game's own settings file, and hidden
+        // files such as editor swap files)
+        // is noted on the watcher's thread. Once the folder has been quiet for a moment the game is rebuilt in the
+        // background. A good build waits behind a banner until the player swaps to it, so nobody loses their round;
+        // the swap restarts the game fresh (settings and saves are kept). The old version's code stays in memory.
+        long changedAt = 0;
+        Task<LoadedGame>? building = null;
+        LoadedGame? ready = null;
+        var (failed, swap) = (false, false);
+        using var watcher = hotReload && gamePath is not null ? new FileSystemWatcher(Path.GetDirectoryName(gamePath)!) : null;
+        if (watcher is not null)
+        {
+            var project = watcher.Path;
+            var settings = Path.GetFullPath(config.GameSettings, project); // the game writes this itself
+            void Changed(string path)
+            {
+                var parts = Path.GetRelativePath(project, path).Split(Path.DirectorySeparatorChar);
+                if (parts[0] is "bin" or "obj" || parts.Any(part => part.StartsWith('.') || part.EndsWith('~'))
+                    || Directory.Exists(path) || Path.GetFullPath(path) == settings) return;
+                Interlocked.Exchange(ref changedAt, Environment.TickCount64);
+            }
+            watcher.Changed += (_, e) => Changed(e.FullPath);
+            watcher.Created += (_, e) => Changed(e.FullPath);
+            watcher.Deleted += (_, e) => Changed(e.FullPath);
+            watcher.Renamed += (_, e) => Changed(e.FullPath);
+            watcher.IncludeSubdirectories = true;
+            watcher.EnableRaisingEvents = true;
+            Log.Info($"Hot reload: watching {project}");
+        }
+
+        while (true)
+        {
+            var picking = loaded.Game is GamePicker;
+            SDL.SetWindowTitle(window, config.Title == new EngineConfig().Title ? loaded.Game.Name : config.Title);
+            renderer.DefaultFont = font;
+            using var assets = new Assets(Path.Combine(loaded.Directory, "assets"), loaded.ZipPath, renderer, audio);
+            if (loaded.ZipPath is not null) Log.Info(File.Exists(loaded.ZipPath) ? $"Assets: {loaded.ZipPath}" : $"No asset zip ({loaded.ZipPath}), using loose files");
+            SetIcon(window, assets.Find(loaded.Game.Icon) ?? File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "icon", "motorwerk.png")));
+            var engine = new Engine(config, renderer, assets,
+                GameSettings.Load(Path.GetFullPath(config.GameSettings, loaded.Directory),
+                    picking ? null : assets.GameFile("config.json") is { } defaults ? System.Text.Encoding.UTF8.GetString(defaults) : null),
+                SaveStore.ForGame(loaded.Game.Name),
+                audio)
+            { Log = new(loaded.Game.Name) };
+            var input = engine.Input;
+            for (var i = 0; i < pads.Length; i++)
+                (input.Pads[i].Connected, input.Pads[i].Name) = (pads[i].Handle != 0, padNames[i] ?? "");
+            loaded.Game.Init(engine);
+            Log.Info($"Started \"{loaded.Game.Name}\"");
+
+            var autoShot = Environment.GetEnvironmentVariable("MOTORWERK_SCREENSHOT")?.Split(':', 2) is [var n, var p] && int.TryParse(n, out var at)
+                ? (Frame: at, File: p) : (Frame: -1, File: "");
+            var frame = 0;
+            var last = SDL.GetTicksNS();
+            while (engine.Running)
+            {
+                input.BeginFrame();
+                while (SDL.PollEvent(out var ev))
+                {
+                    switch ((SDL.EventType)ev.Type)
+                    {
+                        case SDL.EventType.Quit:
+                            closed = true;
+                            engine.Quit();
+                            break;
+                        case SDL.EventType.KeyDown:
+                            input.KeyEventList.Add((Key)ev.Key.Scancode);
+                            if (config.QuitOnEscape && ev.Key.Scancode == SDL.Scancode.Escape) engine.Quit();
+                            break;
+                        case SDL.EventType.TextInput:
+                            input.TypedText += SDL.PointerToString(ev.Text.Text);
+                            break;
+                        case SDL.EventType.MouseMotion or SDL.EventType.MouseButtonDown or SDL.EventType.MouseButtonUp:
+                            SDL.ConvertEventToRenderCoordinates(ren, ref ev);
+                            if ((SDL.EventType)ev.Type == SDL.EventType.MouseMotion)
+                                input.MousePosition = new(ev.Motion.X, ev.Motion.Y);
+                            else if (ev.Button.Button < input.Mouse.Length)
+                                input.Mouse[ev.Button.Button] = ev.Button.Down;
+                            break;
+                        case SDL.EventType.GamepadAdded:
+                            var slot = Array.FindIndex(pads, p => p.Handle == 0);
+                            if (slot < 0) break; // already 8 players
+                            var handle = SDL.OpenGamepad(ev.GDevice.Which);
+                            if (handle == 0) break;
+                            pads[slot] = (handle, ev.GDevice.Which);
+                            padNames[slot] = SDL.GetGamepadName(handle) ?? "Gamepad";
+                            (input.Pads[slot].Connected, input.Pads[slot].Name) = (true, padNames[slot]);
+                            Log.Info($"Player {slot + 1}: {padNames[slot]} connected");
+                            break;
+                        case SDL.EventType.GamepadRemoved:
+                            var gone = Array.FindIndex(pads, p => p.Handle != 0 && p.Id == ev.GDevice.Which);
+                            if (gone < 0) break;
+                            SDL.CloseGamepad(pads[gone].Handle);
+                            pads[gone] = default;
+                            var pad = input.Pads[gone];
+                            pad.Connected = false;
+                            Array.Clear(pad.Now);
+                            Array.Clear(pad.Axes);
+                            Log.Info($"Player {gone + 1}: {pad.Name} disconnected");
+                            break;
+                    }
+                }
+
+                var keys = SDL.GetKeyboardState(out _);
+                for (var i = 0; i < Math.Min(keys.Length, input.Keys.Length); i++) input.Keys[i] = keys[i];
+                for (var i = 0; i < pads.Length; i++)
+                {
+                    if (pads[i].Handle == 0) continue;
+                    var pad = input.Pads[i];
+                    for (var b = 0; b < pad.Now.Length; b++)
+                        pad.Now[b] = SDL.GetGamepadButton(pads[i].Handle, (SDL.GamepadButton)b);
+                    for (var a = 0; a < pad.Axes.Length; a++)
+                    {
+                        var v = SDL.GetGamepadAxis(pads[i].Handle, (SDL.GamepadAxis)a) / 32767f;
+                        pad.Axes[a] = Math.Abs(v) < config.Deadzone ? 0 : Math.Clamp(v, -1, 1);
+                    }
+                }
+
+                // One update per frame with a capped step: simple, and input edges are never lost or doubled.
+                var now = SDL.GetTicksNS();
+                var dt = Math.Min((now - last) / 1e9f, 0.05f);
+                last = now;
+                engine.Update(dt);
+                (audio as SdlAudio)?.Update();
+                engine.Draw();
+
+                if (watcher is not null && !picking)
+                {
+                    if (building is null && Interlocked.Read(ref changedAt) is var changed && changed != 0 && Environment.TickCount64 - changed > 300)
+                    {
+                        Interlocked.Exchange(ref changedAt, 0);
+                        Log.Info("Hot reload: files changed, building in the background");
+                        building = Task.Run(() => GameLoader.Load(gamePath!));
+                    }
+                    if (building is { IsCompleted: true })
+                    {
+                        // A failed build drops any earlier ready one, so F5 never swaps to code older than what's on disk.
+                        (ready, failed) = building.IsFaulted ? (null, true) : (building.Result, false);
+                        if (failed) Log.Error($"Hot reload: the build failed, keeping this version: {building.Exception!.InnerException!.Message}");
+                        else Log.Info("Hot reload: new version ready (F5 or click the banner to swap)");
+                        building = null;
+                    }
+                    var banner = ready is not null ? "New version ready: press F5 or click here"
+                        : failed ? "The new version didn't build: see logs/motorwerk.log" : null;
+                    if (banner is not null)
+                    {
+                        var size = renderer.MeasureText(banner, 20);
+                        var box = new RectF(new Vector2(config.Width - size.X - 40, 12), size + new Vector2(24, 16));
+                        renderer.FillRect(box, ready is not null ? new Color(30, 110, 60, 230) : new Color(140, 40, 40, 230));
+                        renderer.DrawText(banner, box.Position + new Vector2(12, 8), Color.White, 20);
+                        if (ready is not null && (input.Pressed(Key.F5) || input.MousePressed(MouseButton.Left) && box.Contains(input.MousePosition)))
+                        {
+                            swap = true;
+                            engine.Quit();
+                        }
+                    }
+                }
+
+                // F12 saves a screenshot; MOTORWERK_SCREENSHOT=<frame>:<file.png> does it automatically (handy for testing).
+                frame++;
+                if (input.Pressed(Key.F12) || frame == autoShot.Frame)
+                {
+                    var file = frame == autoShot.Frame ? autoShot.File : Path.Combine(root, "screenshots", $"{DateTime.Now:yyyyMMdd-HHmmss}.png");
+                    Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
+                    var shot = SDL.RenderReadPixels(ren, null);
+                    if (shot != 0 && Image.SavePNG(shot, file)) Log.Info($"Screenshot saved: {file}");
+                    SDL.DestroySurface(shot);
+                }
+                SDL.RenderPresent(ren);
+                if (!config.VSync) SDL.Delay(1);
+            }
+
+            engine.Scenes.ExitAll(engine);
+            loaded.Game.OnExit(engine);
+            Log.Info($"Stopped \"{loaded.Game.Name}\"");
+
+            // The games list hands over to the game picked, and a picked game that quits goes back to the list.
+            // Closing the window (the X) always ends Motorwerk, as does quitting a game started directly.
+            if (closed) break;
+            if (swap)
+            {
+                Log.Info($"Hot reload: swapping to the new version of \"{ready!.Game.Name}\"");
+                (loaded, ready, swap) = (ready, null, false);
+            }
+            else if (picking && engine.NextGame is { } next) (loaded, picked) = (Load(next), true);
+            else if (!picking && picked) loaded = Picker(null);
+            else break;
+        }
+
         foreach (var (handle, _) in pads.Where(p => p.Handle != 0)) SDL.CloseGamepad(handle);
         renderer.Dispose();
         (audio as IDisposable)?.Dispose();

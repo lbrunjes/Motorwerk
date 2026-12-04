@@ -171,7 +171,7 @@ public sealed class ActionMap(InputState input)
                     try { parsed.Add(Binding.Parse(text)); }
                     catch (Exception e) when (e is FormatException or ArgumentException)
                     {
-                        Console.Error.WriteLine($"Skipping binding '{text}' for {action}: {e.Message}");
+                        Log.Warn($"Skipping binding '{text}' for {action}: {e.Message}");
                     }
                 }
                 Rebind(player, action, parsed);

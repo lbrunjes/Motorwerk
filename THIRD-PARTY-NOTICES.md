@@ -47,3 +47,4 @@ library, add a row here.**
 | --- | --- |
 | `demo/assets/hero.png`, `demo/assets/hero.json`, `demo/assets/icon.png`, `demo/assets/pickup.wav` | Made for this project |
 | `motorwerk/icon/motorwerk.png`, `motorwerk.ico` (drawn by `scripts/make-icon.py`) | Made for this project |
+| `motorwerk/assets/defaults/missing.png`, `.wav`, `.txt`, `.json` (made by `scripts/make-icon.py`) | Made for this project |

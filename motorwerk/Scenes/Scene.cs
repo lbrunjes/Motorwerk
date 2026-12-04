@@ -53,12 +53,15 @@ public sealed class SceneManager
     /// <summary>Replaces every scene on the stack with a fresh copy of the named one.</summary>
     public void Switch(string name)
     {
-        pending.Enqueue(engine =>
-        {
-            foreach (var scene in Enumerable.Reverse(stack)) scene.Exit(engine);
-            stack.Clear();
-        });
+        pending.Enqueue(ExitAll);
         Push(name);
+    }
+
+    /// <summary>Exits every scene, top first (also done when a game stops).</summary>
+    internal void ExitAll(Engine engine)
+    {
+        foreach (var scene in Enumerable.Reverse(stack)) scene.Exit(engine);
+        stack.Clear();
     }
 
     internal void Apply(Engine engine)

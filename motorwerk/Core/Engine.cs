@@ -19,6 +19,12 @@ public sealed class Engine
     public SceneManager Scenes { get; } = new();
     public double Time { get; private set; }
     public bool Running { get; private set; } = true;
+
+    /// <summary>Writes to the engine log (logs/motorwerk.log), tagged with the game's name.</summary>
+    public Logger Log { get; init; } = new("game");
+
+    /// <summary>The game the discover-mode list picked, started once the list closes.</summary>
+    internal string? NextGame { get; private set; }
     public Vector2 ScreenSize => new(Config.Width, Config.Height);
 
     /// <summary>
@@ -39,11 +45,21 @@ public sealed class Engine
         // Menu actions used by the built-in UI. Games add their own with engine.Actions.Bind(...).
         Actions.Bind("ui_up", "Up", "Pad.DPadUp", "Pad.LeftY-");
         Actions.Bind("ui_down", "Down", "Tab", "Pad.DPadDown", "Pad.LeftY+");
+        Actions.Bind("ui_left", "Left", "Pad.DPadLeft", "Pad.LeftX-");
+        Actions.Bind("ui_right", "Right", "Pad.DPadRight", "Pad.LeftX+");
         Actions.Bind("ui_confirm", "Return", "Pad.South");
+        Actions.Bind("ui_cancel", "Escape", "Pad.East");
         Actions.Load(settings.Get<Dictionary<int, Dictionary<string, string[]>>>("bindings", []));
     }
 
     public void Quit() => Running = false;
+
+    /// <summary>Used by the discover-mode list: closes it and starts the picked game in the same window.</summary>
+    internal void Launch(string gamePath)
+    {
+        NextGame = gamePath;
+        Quit();
+    }
 
     /// <summary>Runs one update of the top scene, applying any scene changes before and after.</summary>
     public void Update(float dt)

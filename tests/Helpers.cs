@@ -14,7 +14,12 @@ sealed class FakeRenderer : IRenderer
     public void DrawTexture(Texture t, RectF? source, RectF dest, float rotation = 0, bool flipX = false) => Calls.Add($"texture {source} -> {dest}");
     public void DrawText(string text, Vector2 position, Color color, float size = 16, Font? font = null) => Calls.Add($"text {text}");
     public Vector2 MeasureText(string text, float size = 16, Font? font = null) => new(text.Length * 10, size);
-    public Texture LoadTexture(string path) => new(1, 64, 32);
+    public List<(string Name, byte[] Data)> Loaded { get; } = [];
+    public Texture LoadTexture(byte[] data, string name)
+    {
+        Loaded.Add((name, data));
+        return new(Loaded.Count, 64, 32);
+    }
 }
 
 /// <summary>A per-test temp folder that is deleted afterwards.</summary>
@@ -30,7 +35,7 @@ static class TestEngine
     public static Engine Create(TempDir dir, FakeRenderer? renderer = null)
     {
         renderer ??= new FakeRenderer();
-        return new Engine(new EngineConfig(), renderer, new Assets(dir.Path, renderer),
+        return new Engine(new EngineConfig(), renderer, new Assets(dir.Path, null, renderer),
             GameSettings.Load(dir.File("game.settings.json")), new SaveStore(dir.File("saves")));
     }
 }

@@ -19,27 +19,32 @@ sealed class SdlAudio(uint device, SDL.AudioSpec deviceSpec) : IAudio, IDisposab
     {
         if (!SDL.InitSubSystem(SDL.InitFlags.Audio))
         {
-            Console.Error.WriteLine($"No audio, the game will be silent: {SDL.GetError()}");
+            Log.Warn($"No audio, the game will be silent: {SDL.GetError()}");
             return new NullAudio();
         }
         var device = SDL.OpenAudioDevice(SDL.AudioDeviceDefaultPlayback, IntPtr.Zero);
         if (device == 0 || !SDL.GetAudioDeviceFormat(device, out var spec, out _))
         {
-            Console.Error.WriteLine($"No audio device, the game will be silent: {SDL.GetError()}");
+            Log.Warn($"No audio device, the game will be silent: {SDL.GetError()}");
             return new NullAudio();
         }
+        Log.Info($"Audio: {SDL.GetCurrentAudioDriver()} driver, {spec.Freq} Hz, {spec.Channels} channels");
         return new SdlAudio(device, spec);
     }
 
-    public Sound Load(string path)
+    public unsafe Sound Load(byte[] wav, string name)
     {
-        if (!SDL.LoadWAV(path, out var spec, out var buffer, out var length))
-            throw new IOException($"Couldn't load sound {path} (only .wav is supported): {SDL.GetError()}");
+        bool loaded;
+        SDL.AudioSpec spec;
+        nint buffer;
+        uint length;
+        fixed (byte* bytes = wav) loaded = SDL.LoadWAVIO(SDL.IOFromConstMem((nint)bytes, (nuint)wav.Length), true, out spec, out buffer, out length);
+        if (!loaded) throw new IOException($"Couldn't load sound {name} (only .wav is supported): {SDL.GetError()}");
         var data = new byte[length];
         Marshal.Copy(buffer, data, 0, (int)length);
         SDL.Free(buffer);
         clips.Add((spec, data));
-        return new(clips.Count - 1, path);
+        return new(clips.Count - 1, name);
     }
 
     public void Play(Sound sound, float volume = 1)

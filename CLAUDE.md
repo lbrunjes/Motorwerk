@@ -8,3 +8,6 @@
     y;
 }
 - if multiple properties are being set in a single line place them each on their own line.
+
+# Making games
+- When asked to make or change a game that runs on Motorwerk (not the engine itself), follow @AGENTS.md: it has the project template, engine API, sandbox rules and how to build, run and check a game.

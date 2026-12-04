@@ -11,7 +11,7 @@ record Palace(int Number);
 
 sealed class PlayScene : Scene
 {
-    const float Speed = 320, Scale = 4, RoundLength = 30, CoinBonus = 1;
+    const float Speed = 320, Scale = 4;
     public static readonly Color[] PlayerColors =
         [Color.Red, Color.Blue, Color.Green, Color.Yellow, Color.Hex("#c060ff"), Color.Hex("#ff9030"), Color.Hex("#40e0e0"), Color.Hex("#ff70b0")];
 
@@ -20,12 +20,17 @@ sealed class PlayScene : Scene
     // The part of a player that bumps into walls and grabs coins: the sprite minus a small margin.
     static readonly Vector2 HitInset = new(8), HitSize = new(16 * Scale - 16);
 
-    float timeLeft = RoundLength;
+    float roundLength, coinBonus; // from config.json (or the player's game.settings.json)
+    bool trees; // the Options screen can turn trees off
+    float timeLeft;
     Level level = null!;
 
     public override void Enter(Engine engine)
     {
         Background = Color.Hex("#1d3557");
+        roundLength = engine.Settings.Get("roundSeconds", 30f);
+        coinBonus = engine.Settings.Get("coinBonus", 1f);
+        trees = engine.Settings.Get("trees", true);
         hero = engine.Assets.Sheet("hero.png", "hero.json");
         pickup = engine.Assets.Sound("pickup.wav");
         NewLevel(engine.ScreenSize);
@@ -43,14 +48,24 @@ sealed class PlayScene : Scene
         foreach (var (e, _) in World.Query<Coin>().ToList()) World.Destroy(e);
         level = Level.Generate(Random.Shared.Next(), screen);
         var brick = Color.Hex("#c08552");
-        foreach (var at in level.Walls())
-            World.Create(new Transform(at + new Vector2(2, 0)), new Label(Level.WallGlyph, brick, Level.Cell - 4), new Wall());
+        foreach (var (at, wall) in level.Walls())
+        {
+            var glyph = trees ? wall : Level.WallGlyph;
+            var color = glyph switch
+            {
+                Level.Tree => Color.Hex("#8fd16a"),
+                Level.Grove => Color.Hex("#4caf50"),
+                Level.Forest => Color.Hex("#2e7d32"),
+                _ => brick,
+            };
+            World.Create(new Transform(at + new Vector2(2, 0)), new Label(glyph, color, Level.Cell - 4), new Wall());
+        }
         for (var i = 0; i < level.Palaces.Count; i++)
             World.Create(new Transform(level.Palaces[i] + new Vector2(2, 0)), new Label(Level.PalaceGlyph, Color.Gold, Level.Cell - 4), new Wall(), new Palace(i));
         foreach (var (e, player, t) in World.Query<Player, Transform>().ToList())
             World.Set(e, t with { Position = level.SpawnNear(new(100 + player.Index * 130, screen.Y / 2)) });
         for (var i = 0; i < 6; i++) SpawnCoin();
-        timeLeft = RoundLength;
+        timeLeft = roundLength;
     }
 
     /// <summary>
@@ -108,7 +123,7 @@ sealed class PlayScene : Scene
                 if (!reach.Overlaps(new RectF(ct.Position, w.Get<Box>(ce).Size))) continue;
                 w.Destroy(ce);
                 SpawnCoin();
-                timeLeft += CoinBonus / w.Query<Player>().Count();
+                timeLeft += coinBonus / w.Query<Player>().Count();
                 f.Engine.Audio.Play(pickup);
                 w.Set(pe, w.Get<Player>(pe) with { Score = w.Get<Player>(pe).Score + 1 });
             }
@@ -123,7 +138,7 @@ sealed class PlayScene : Scene
             w.Set(e, label with { Value = $"Time {Math.Ceiling(timeLeft)}   " + string.Join("   ", players.Select(p => $"{DemoGame.PlayerName(f.Engine, p.Index)}: {p.Score}")) });
 
         if (f.Engine.Actions.PressedByAnyone("back")) f.Engine.Scenes.Switch("title");
-        if (timeLeft > (CoinBonus + 1) * RoundLength) NewLevel(f.Engine.ScreenSize); // so good the clock ran away: new level, clock reset
+        if (timeLeft > (coinBonus + 1) * roundLength) NewLevel(f.Engine.ScreenSize); // so good the clock ran away: new level, clock reset
         if (timeLeft > 0) return;
 
         var best = players.MaxBy(p => p.Score)!;
@@ -133,6 +148,7 @@ sealed class PlayScene : Scene
             f.Engine.Saves.Save("highscore", new HighScore(DemoGame.PlayerName(f.Engine, best.Index), best.Score));
 
         // Scenes are made by name, so register a summary that carries this round's results.
+        f.Engine.Log.Info("Round over: " + string.Join(", ", players.Select(p => $"{DemoGame.PlayerName(f.Engine, p.Index)} {p.Score}")));
         var results = players.Select(p => new RoundResult(p.Index, DemoGame.PlayerName(f.Engine, p.Index), p.Score)).ToList();
         f.Engine.Scenes.Register("summary", () => new SummaryScene(results, record));
         f.Engine.Scenes.Switch("summary");

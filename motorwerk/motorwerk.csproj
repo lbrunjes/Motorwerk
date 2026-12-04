@@ -7,6 +7,10 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Motorwerk.Engine</AssemblyName>
     <RootNamespace>Motorwerk</RootNamespace>
+    <!-- The engine version: written to the log and shown by discover mode's games list. -->
+    <Version>0.1.1</Version>
+    <Authors>Motorwerk</Authors>
+    <Description>A small modular 2D engine for making simple games with kids.</Description>
     <!-- Reading assembly metadata from memory for Roslyn in single-file builds. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -22,6 +26,8 @@
   <ItemGroup>
     <!-- Bundled default font + licenses, copied next to the engine (and into anything that references it). -->
     <None Include="fonts/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The engine's assets/: shared assets any game can use, and defaults/ for anything a game is missing. -->
+    <None Include="assets/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="icon/motorwerk.png" CopyToOutputDirectory="PreserveNewest" Link="icon/motorwerk.png" />
     <None Include="../THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.md" />
   </ItemGroup>

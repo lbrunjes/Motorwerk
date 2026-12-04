@@ -16,6 +16,14 @@ public class SpriteSheetTests
     }
 
     [Test]
+    public void ZeroCellIsTheWholeImage()
+    {
+        var sheet = SpriteSheet.Parse(Tex, """{ "cell": [0, 0], "animations": { "idle": { "frames": [0] } } }""");
+        Assert.That(sheet.Frames, Is.EqualTo(new[] { new RectF(0, 0, 64, 32) }));
+        Assert.That(sheet.Animations, Contains.Key("idle"));
+    }
+
+    [Test]
     public void ParsesAsepriteArrayWithTags()
     {
         var json = """

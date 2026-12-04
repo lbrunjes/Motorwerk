@@ -1,0 +1,6 @@
+{
+  // The demo's config: the default game settings, shipped in the root of game.zip.
+  // Players' own changes go to game.settings.json; anything not set there comes from here.
+  "roundSeconds": 30,   // how long a round starts at
+  "coinBonus": 1        // seconds a coin adds to the clock, shared between the players
+}

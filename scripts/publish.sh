@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds a ready-to-run folder: out/<rid>/Motorwerk(.exe) as a single self-contained file,
-# plus game.dll, assets/, fonts/, icon/ and THIRD-PARTY-NOTICES.md beside it.
+# plus game.dll, game.zip (the game's assets), the engine's assets/, fonts/, icon/ and THIRD-PARTY-NOTICES.md.
 # If the game has assets/icon.png (or icon.ico) it becomes the Windows .exe icon.
 # Usage: scripts/publish.sh [linux-x64|win-x64] [path/to/game.csproj]
 set -euo pipefail
@@ -36,10 +36,10 @@ elif [ -f "$GAME_DIR/assets/icon.png" ]; then
   ICON_ARGS=("-p:GameIcon=$PWD/$WORK/game-icon.ico")
 fi
 
+rm -rf "$OUT/assets"   # only the engine's assets belong here; the game's are in game.zip
 dotnet publish motorwerk.host/motorwerk.host.csproj -c Release -r "$RID" "${ICON_ARGS[@]}" -o "$OUT"
 dotnet build "$GAME" -c Release -o "$WORK/game"
+# The game's assets travel as game.zip (made by the game's build); assets/ beside the engine is the engine's own.
 cp "$WORK/game/game.dll" "$OUT/"
-if [ -d "$GAME_DIR/assets" ]; then
-  rm -rf "$OUT/assets" && cp -r "$GAME_DIR/assets" "$OUT/assets"
-fi
+if [ -f "$WORK/game/game.zip" ]; then cp "$WORK/game/game.zip" "$OUT/"; fi
 echo "Done: $OUT"

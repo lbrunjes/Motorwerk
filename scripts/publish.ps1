@@ -1,5 +1,5 @@
 # Builds a ready-to-run folder: out\<rid>\Motorwerk.exe as a single self-contained file,
-# plus game.dll, assets\, fonts\, icon\ and THIRD-PARTY-NOTICES.md beside it.
+# plus game.dll, game.zip (the game's assets), the engine's assets\, fonts\, icon\ and THIRD-PARTY-NOTICES.md.
 # If the game has assets\icon.png (or icon.ico) it becomes the .exe icon.
 # Usage: scripts\publish.ps1 [-Rid win-x64|linux-x64] [-Game path\to\game.csproj]
 param([string]$Rid = "win-x64", [string]$Game = "demo/demo.csproj")
@@ -32,14 +32,12 @@ if (Test-Path "$GameDir/assets/icon.ico") {
     $IconArgs = @("-p:GameIcon=$(Resolve-Path "$Work/game-icon.ico")")
 }
 
+Remove-Item "$Out/assets" -Recurse -Force -ErrorAction SilentlyContinue  # only the engine's assets belong here; the game's are in game.zip
 dotnet publish motorwerk.host/motorwerk.host.csproj -c Release -r $Rid @IconArgs -o $Out
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 dotnet build $Game -c Release -o "$Work/game"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
+# The game's assets travel as game.zip (made by the game's build); assets\ beside the engine is the engine's own.
 Copy-Item "$Work/game/game.dll" $Out
-$Assets = Join-Path $GameDir "assets"
-if (Test-Path $Assets) {
-    Remove-Item "$Out/assets" -Recurse -Force -ErrorAction SilentlyContinue
-    Copy-Item $Assets "$Out/assets" -Recurse
-}
+if (Test-Path "$Work/game/game.zip") { Copy-Item "$Work/game/game.zip" $Out }
 Write-Host "Done: $Out"

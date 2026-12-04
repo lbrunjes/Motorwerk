@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Motorwerk;
@@ -14,7 +15,12 @@ public sealed record EngineConfig
     public bool VSync { get; init; } = true;
     /// <summary>The game to run: a .dll, or a .csproj to compile on the fly. Relative to the engine folder.</summary>
     public string Game { get; init; } = "game.dll";
-    /// <summary>Where game-owned settings live, relative to the engine folder.</summary>
+    /// <summary>
+    /// Discover mode (<c>--discover</c>, or when the game above isn't found) lists the games in the
+    /// engine folder and in this folder (relative to the engine folder), one level of subfolders deep.
+    /// </summary>
+    public string GamesFolder { get; init; } = "games";
+    /// <summary>Where game-owned settings live, relative to the game's folder.</summary>
     public string GameSettings { get; init; } = "game.settings.json";
     /// <summary>Overrides the bundled default font (a .ttf path, relative to the engine folder). Games can still replace it.</summary>
     public string? Font { get; init; }
@@ -29,7 +35,13 @@ public sealed record EngineConfig
             defaults.Save(path);
             return defaults;
         }
-        return JsonSerializer.Deserialize(File.ReadAllText(path), EngineJson.Default.EngineConfig) ?? new();
+        // Lay the file over the defaults: generated JSON code would leave keys the file lacks
+        // (e.g. ones added in a newer engine) as null/0 instead of their default values.
+        var merged = JsonSerializer.SerializeToNode(new EngineConfig(), EngineJson.Default.EngineConfig)!.AsObject();
+        var file = JsonNode.Parse(File.ReadAllText(path), documentOptions: new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        foreach (var (key, value) in file?.AsObject() ?? [])
+            merged[merged.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase)).Key ?? key] = value?.DeepClone();
+        return merged.Deserialize(EngineJson.Default.EngineConfig) ?? new();
     }
 
     public void Save(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this, EngineJson.Default.EngineConfig));

@@ -9,8 +9,11 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Motorwerk;
 
-/// <summary>A game ready to run, and the folder it came from (its assets/ live there).</summary>
-public sealed record LoadedGame(IGame Game, string Directory);
+/// <summary>
+/// A game ready to run: the folder it came from (its loose assets/ live there), its asset zip
+/// (game.dll → game.zip; for a .csproj, &lt;AssemblyName&gt;.zip) and what the sandbox check found.
+/// </summary>
+public sealed record LoadedGame(IGame Game, string Directory, IReadOnlyList<string>? SandboxProblems = null, string? ZipPath = null);
 
 public sealed class GameLoadException(string message) : Exception(message);
 
@@ -25,17 +28,27 @@ public static class GameLoader
         var full = Path.GetFullPath(path);
         if (!File.Exists(full)) throw new GameLoadException($"Game not found: {full}");
         var context = new GameLoadContext(Path.GetDirectoryName(full)!);
-        var assembly = Path.GetExtension(full).ToLowerInvariant() switch
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Log.Info($"Loading game {full}");
+        var image = Path.GetExtension(full).ToLowerInvariant() switch
         {
-            ".dll" => context.LoadFromAssemblyPath(full),
-            ".csproj" => context.Load(Compile(full)),
+            ".dll" => (Pe: File.ReadAllBytes(full), Pdb: (byte[]?)null),
+            ".csproj" => Compile(full),
             var ext => throw new GameLoadException($"Can't load a '{ext}' file. Point at a .dll or .csproj."),
         };
+        // Checked before any of the game's code can run. Not sandboxed is allowed (the player chose to run it), but logged.
+        var problems = Sandbox.Check(image.Pe, Path.GetDirectoryName(full)!);
+        if (problems.Count > 0) Log.Warn($"Not sandboxed: {Path.GetFileName(full)} uses {string.Join(", ", problems)}");
+        var assembly = image.Pdb is null ? context.LoadFromAssemblyPath(full) : context.Load((image.Pe, image.Pdb));
 
         var type = assembly.GetExportedTypes().FirstOrDefault(t =>
             typeof(IGame).IsAssignableFrom(t) && !t.IsAbstract && t.GetConstructor(Type.EmptyTypes) is not null)
             ?? throw new GameLoadException($"{Path.GetFileName(full)} has no public class implementing IGame with an empty constructor.");
-        return new((IGame)Activator.CreateInstance(type)!, Path.GetDirectoryName(full)!);
+        var game = (IGame)Activator.CreateInstance(type)!;
+        var how = full.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) ? "compiled" : "loaded";
+        Log.Info($"Game \"{game.Name}\": {assembly.GetName().Name} {Log.VersionOf(assembly)} ({type.FullName}), {how} in {clock.ElapsedMilliseconds} ms");
+        var zip = how == "compiled" ? Path.Combine(Path.GetDirectoryName(full)!, assembly.GetName().Name + ".zip") : Path.ChangeExtension(full, ".zip");
+        return new(game, Path.GetDirectoryName(full)!, problems, zip);
     }
 
     /// <summary>Compiles every .cs file under the project folder (skipping bin/ and obj/) into an in-memory assembly.</summary>
@@ -45,6 +58,7 @@ public static class GameLoader
         var project = XDocument.Load(csprojPath);
         var name = project.Descendants("AssemblyName").LastOrDefault()?.Value ?? Path.GetFileNameWithoutExtension(csprojPath);
         var implicitUsings = project.Descendants("ImplicitUsings").LastOrDefault()?.Value is "enable" or "true";
+        var unsafeCode = project.Descendants("AllowUnsafeBlocks").LastOrDefault()?.Value is "true";
         var nullable = project.Descendants("Nullable").LastOrDefault()?.Value is "enable" ? NullableContextOptions.Enable : NullableContextOptions.Disable;
         var usings = (implicitUsings ? ImplicitUsings : [])
             .Concat(project.Descendants("Using").Select(u => u.Attribute("Include")?.Value).OfType<string>());
@@ -57,7 +71,7 @@ public static class GameLoader
             .Append(CSharpSyntaxTree.ParseText(SourceText.From(string.Join("\n", usings.Select(u => $"global using global::{u};")), Encoding.UTF8), parse, "GlobalUsings.g.cs"));
 
         var compilation = CSharpCompilation.Create(name, trees, References(inMemoryReferences),
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: nullable, allowUnsafe: true));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: nullable, allowUnsafe: unsafeCode));
         using var pe = new MemoryStream();
         using var pdb = new MemoryStream();
         var result = compilation.Emit(pe, pdb, options: new EmitOptions(debugInformationFormat: DebugInformationFormat.PortablePdb));

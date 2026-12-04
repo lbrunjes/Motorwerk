@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the Motorwerk logo (a gold gear with an M) and writes icon/motorwerk.png + .ico.
+"""Draws the Motorwerk logo (a gold gear with an M) and writes icon/motorwerk.png + .ico,
+plus the engine's default assets in assets/defaults/.
 Run from the repo root: python3 scripts/make-icon.py   (needs Pillow)"""
 import math
 from PIL import Image, ImageDraw
@@ -36,3 +37,32 @@ icon = img.resize((256, 256), Image.LANCZOS)
 icon.save("motorwerk/icon/motorwerk.png")
 icon.save("motorwerk/icon/motorwerk.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 print("wrote motorwerk/icon/motorwerk.png and .ico")
+
+# The engine's stand-ins for assets a game is missing (motorwerk/assets/defaults/).
+import json, os, struct, wave
+os.makedirs("motorwerk/assets/defaults", exist_ok=True)
+
+# A magenta/black checker: the classic "missing texture", easy to spot.
+checker = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        checker.putpixel((x, y), (255, 0, 255, 255) if (x // 4 + y // 4) % 2 == 0 else (0, 0, 0, 255))
+checker.save("motorwerk/assets/defaults/missing.png")
+
+# A short, quiet two-note blip (22050 Hz mono, 16-bit).
+rate, frames = 22050, []
+for i in range(int(rate * 0.12)):
+    t = i / rate
+    freq = 660 if t < 0.06 else 440
+    fade = 1 - t / 0.12
+    frames.append(struct.pack("<h", int(3000 * fade * math.sin(2 * math.pi * freq * t))))
+with wave.open("motorwerk/assets/defaults/missing.wav", "wb") as w:
+    w.setnchannels(1)
+    w.setsampwidth(2)
+    w.setframerate(rate)
+    w.writeframes(b"".join(frames))
+
+open("motorwerk/assets/defaults/missing.txt", "w").close()
+with open("motorwerk/assets/defaults/missing.json", "w") as f:
+    json.dump({"cell": [0, 0], "animations": {"idle": {"frames": [0]}}}, f, indent=2)
+print("wrote motorwerk/assets/defaults/missing.png, .wav, .txt and .json")

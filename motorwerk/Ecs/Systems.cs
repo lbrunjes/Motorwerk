@@ -36,7 +36,9 @@ public static class Systems
     {
         foreach (var (_, t, s) in w.Query<Transform, Sprite>().OrderBy(x => x.B.Layer))
         {
-            var src = s.Sheet.Frames[s.Frame];
+            // Wrap frame numbers the sheet doesn't have (e.g. a missing image replaced by the one-frame stand-in).
+            if (s.Sheet.Frames.Count == 0) continue;
+            var src = s.Sheet.Frames[(s.Frame % s.Sheet.Frames.Count + s.Sheet.Frames.Count) % s.Sheet.Frames.Count];
             r.DrawTexture(s.Sheet.Texture, src, new RectF(t.Position, src.Size * t.Scale), t.Rotation, s.FlipX);
         }
     }

@@ -24,6 +24,8 @@ public sealed class DemoGame : IGame
         engine.Actions.Bind("back", "Escape", "Pad.Back", "Pad.East");
         engine.Scenes.Register("title", () => new TitleScene());
         engine.Scenes.Register("players", () => new PlayersScene());
+        engine.Scenes.Register("options", () => new OptionsScene());
+        engine.Audio.Volume = engine.Settings.Get("volume", 1f);
         engine.Scenes.Register("play", () => new PlayScene());
         engine.Scenes.Switch("title");
     }

@@ -1,6 +1,9 @@
 # Motorwerk
 A modular video game engine we are setting up to support vibe coding simple games for the kids
 
+**Making a game with an AI agent?** Point it at [AGENTS.md](AGENTS.md): it covers the project template, the engine
+API, the sandbox rules, and how to build, run and check a game headless.
+
 ## Targets
 - target: windows, and x64 linux. 
 - support up to 8 controllers for local multiplayer. 
@@ -19,30 +22,119 @@ A modular video game engine we are setting up to support vibe coding simple game
 | --- | --- |
 | `motorwerk/` | The engine library (`Motorwerk.Engine.dll`, namespace `Motorwerk`). Games reference only this. |
 | `motorwerk.host/` | The `Motorwerk` executable: reads `motorwerk.json`, loads the game, runs the window. |
-| `demo/` | Demo game. Builds to `game.dll` and copies itself + `assets/` next to the host. |
+| `demo/` | Demo game. Builds to `game.dll` + `game.zip` (its assets) and copies both next to the host. |
 | `tests/` | NUnit tests (no window needed). |
-| `scripts/` | `publish.sh` / `publish.ps1` make a self-contained `out/<rid>/` folder. |
+| `scripts/` | `publish.sh` / `publish.ps1` make a self-contained `out/<rid>/` folder (engine + game); `publish-game.sh` / `.ps1` publish just a game. |
 
 ## Running
 ```sh
 dotnet build                                   # builds engine, host and demo (demo copies into the host folder)
 dotnet run --project motorwerk.host            # runs game.dll
 dotnet run --project motorwerk.host -- demo/demo.csproj   # compiles the game's sources with Roslyn and runs them
+dotnet run --project motorwerk.host -- demo/demo.csproj --hot-reload   # rebuilds when you save; F5 swaps
+dotnet run --project motorwerk.host -- --discover          # lists the games found and runs the one you pick
 dotnet test
 scripts/publish.sh linux-x64                   # or: scripts\publish.ps1 -Rid win-x64
+scripts/publish-game.sh demo/demo.csproj       # just the game: out/games/game/game.dll + game.zip
 ```
 Publishing makes `out/<rid>/Motorwerk(.exe)`: one self-contained file (no .NET install needed). Beside it go
-`game.dll`, `assets/`, `fonts/`, `icon/` and `THIRD-PARTY-NOTICES.md`. The `.csproj` loader works in that
+`game.dll`, `game.zip`, the engine's `assets/`, `fonts/`, `icon/` and `THIRD-PARTY-NOTICES.md`. The `.csproj` loader works in that
 build too.
 
-**Icons:** the Motorwerk gear is the default. A game overrides it by shipping `assets/icon.png` (or
-setting `IGame.Icon`), which sets the window icon at runtime. The publish scripts also turn that
-`icon.png` (or an `assets/icon.ico`) into the Windows `.exe` icon. Linux executables have no embedded
-icon; the window icon still applies there. To redraw the logo, run `python3 scripts/make-icon.py`.
+**Hot reload:** `--hot-reload` with a game's `.csproj` watches its folder (code, `config.json`, `assets/`; not
+`bin/`, `obj/`, the game's settings file or hidden files) and rebuilds in the background after you save. When the build
+works, a green banner says a new version is ready. Nothing changes until you press F5 or click the banner, so players can
+finish their round first; then the game restarts on the new version, keeping settings and saves. A build that fails
+shows a red banner and the error is in `logs/motorwerk.log`; the running version carries on. Old versions stay in
+memory until Motorwerk exits.
+
+`Motorwerk --help` lists every option.
+
+**Icons:** the Motorwerk gear is the default. A game overrides it by shipping `assets/icon.png`, a square
+PNG (256×256 is plenty). It is packed into the game's zip with the rest of `assets/`.
+- **Window icon:** set at runtime. `IGame.Icon` can point at another file.
+- **Discover list:** shown beside the game's row. Discover reads the game without running it, so it only ever
+  looks for `assets/icon.png`, never `IGame.Icon`.
+- **Windows `.exe` icon:** `scripts/publish.sh` / `.ps1` turn `icon.png` (or an `assets/icon.ico`) into it.
+  `publish-game` doesn't, since a game alone has no `.exe`. Linux executables have no embedded icon; the
+  window icon still applies there.
+
+To redraw the Motorwerk logo, run `python3 scripts/make-icon.py`.
+
+**Discover mode** (`--discover`, or when the configured game isn't there) lists every game `.dll` in the
+engine folder and in `games/` (`"gamesFolder"` in `motorwerk.json`), one subfolder deep, e.g.
+`games/rocket/rocket.dll` with `games/rocket/rocket.zip`. The list shows each game's title, version, author and
+description, read from the dll itself without loading it. These come from the game's `.csproj` `<AssemblyTitle>`,
+`<Version>`, `<Authors>` and `<Description>`. A game with an `assets/icon.png` (in its zip, else in its assets folder) shows it beside its row. Pick one and press Play to run it. When the game quits you come back to the list; closing the window ends Motorwerk.
+
+**Sandbox:** before any of a game's code runs, the engine reads the compiled code of the game and of the
+`.dll`s beside it that it uses. Every API it calls must be on an allowlist: collections, LINQ, maths, text,
+tasks, and the engine's game API (`Assets`, `Settings`, `Saves`, `Log`, ...). Files, network, processes,
+reflection, native code, unsafe code and raw-path engine APIs are reported, and `Assets` paths can't leave the
+game's `assets/` folder. Discover mode marks each game *Sandboxed* or *Not sandboxed, uses ...*. Playing a game
+that isn't sandboxed shows a warning first and needs a second press (**Run anyway**). Games started directly
+(command line or `motorwerk.json`) still run, with a warning in the log. .NET can't isolate code inside one
+process, so this is a code inspection, not an OS-level sandbox: it stops games reaching files or the network
+through ordinary C#, but deliberately crafted IL exploiting a runtime bug could still get past it.
+
+**Signatures:** discover mode shows each game's Authenticode signature (what Windows `signtool` adds):
+*Signed by X* (trusted), *Signed by X, not trusted* (e.g. self-signed), *Bad signature* (the file was changed
+after signing), or *Unsigned*. The check uses only built-in .NET crypto. It verifies the file hash, the signature
+and the certificate chain (code-signing use, timestamps for expired certificates). It doesn't check revocation.
+On Linux the system trust store may lack Microsoft's code-signing roots, so Microsoft-signed files can show as
+not trusted there.
+
+**Log:** each run writes `logs/motorwerk.log` next to the engine, and the previous run is kept as
+`logs/motorwerk.previous.log`. The log has the host OS, CPU, memory and .NET runtime, the engine version,
+SDL video/renderer/audio details, which game was loaded from where (and its version), controllers connecting,
+warnings and crashes. Games write to it with `engine.Log.Info/Warn/Error(...)`, and those lines are tagged with
+the game's name. Every line is also printed to the console.
+
 F12 saves a screenshot. `MOTORWERK_SCREENSHOT=60:shot.png` saves one automatically on frame 60.
 
+## Game assets
+A game ships as its dll plus a zip named after it (`game.dll` → `game.zip`):
+
+```
+game.zip
+├── README.md      the game's readme (engine.Assets.Readme)
+├── config.json    the game's config: default values for engine.Settings
+└── assets/        hero.png, sounds/coin.wav, ...
+    └── icon.png   the game's icon: window icon, discover list, Windows .exe icon (optional)
+```
+
+Games make the zip by importing `motorwerk/build/Motorwerk.Game.targets` in their `.csproj`, as the demo does.
+After every build it packs the project's `README.md`, `config.json` and `assets/`. Set `GameReadme` or `GameConfig`
+to use other files. `engine.Settings.Get(key, fallback)` reads the player's `game.settings.json` first, then
+`config.json`, then the fallback. Saving never copies `config.json`'s values into the player's file.
+The demo's round length and coin bonus live in `demo/config.json`.
+
+**Publishing just a game:** `scripts/publish-game.sh path/to/game.csproj` (or `scripts\publish-game.ps1 -Game ...`)
+builds it in Release and writes `out/games/<name>/<name>.dll` + `<name>.zip`. Copy that folder into a Motorwerk
+install's `games/` folder and it shows up in discover mode.
+
+`engine.Assets.Texture("hero.png")` looks in:
+
+1. the game's zip (`<dll name>.zip` beside the dll; in `.csproj` mode `<AssemblyName>.zip` beside the project);
+2. the game's loose `assets/` folder beside the dll or `.csproj`, so editing assets works without re-zipping;
+3. the engine's `assets/` folder beside Motorwerk, for assets shared by every game;
+4. the engine's stand-in for that kind of asset, with a warning in the log:
+
+| Asset | Stand-in (`assets/defaults/`) |
+| --- | --- |
+| `Texture` | `missing.png`, a magenta/black checker |
+| `Sound` | `missing.wav`, a short quiet blip |
+| `Font` | the built-in Sarasa Gothic |
+| `Text` | `missing.txt` (empty) |
+| `Sheet` JSON | `missing.json`: one frame of the whole image, as an `"idle"` animation |
+
+A missing asset never crashes the game: you see the checker or hear the blip, and the log says which file is
+missing. A game can replace a stand-in by shipping its own `assets/defaults/missing.png` (and so on) in its zip.
+Paths can't leave these folders (`../` and absolute paths are refused).
+
 ## Making a game
-1. Make a class library that references `motorwerk/motorwerk.csproj` (copy `demo/demo.csproj`).
+1. Make a class library that references `motorwerk/motorwerk.csproj` and imports `motorwerk/build/Motorwerk.Game.targets`
+   (copy `demo/demo.csproj`). Add a `README.md`, a `config.json` for default settings, and an `assets/` folder.
 2. Implement `IGame`: register scenes in `Init` and switch to the first one.
 3. Build scenes from entities and components; add update systems as plain functions.
 
@@ -68,10 +160,16 @@ public class MyGame : IGame
   Save with `Settings.Set("bindings", Actions.Export())`; the engine loads `"bindings"` from `game.settings.json` at start-up.
   The UI uses the `ui_up`, `ui_down` and `ui_confirm` actions, which games can rebind too. The demo's Players & Controls screen shows it all.
 - **Noise** – seeded 2D simplex noise: `new Noise(42).Sample(x, y)` or `.Fractal(x * 0.01f, y * 0.01f, octaves: 5)`, both -1..1. Handy for terrain, clouds and wobble.
-- **Assets** – `Assets.Texture/Font/Text/Sheet(...)` from the game's `assets/` folder. Sprite sheets can be a grid, Aseprite / TexturePacker JSON, or a small hand-written JSON (see `demo/assets/hero.json`).
+- **Assets** – `Assets.Texture/Font/Sound/Text/Sheet(...)` and `Assets.Exists(...)`; see *Game assets* below. Sprite sheets can be a grid, Aseprite / TexturePacker JSON, or a small hand-written JSON (see `demo/assets/hero.json`).
 - **Audio** – `var coin = engine.Assets.Sound("coin.wav");` then `engine.Audio.Play(coin)` (optional volume 0–1; `engine.Audio.Volume` is the master). WAV only; any number of sounds can overlap. Without a sound device the game simply runs silent.
-- **Built-in components** – `Transform`, `Velocity`, `Box`, `Sprite`, `Animator`, `Label`, `Button`, `TextInput`.
-- **Config** – `motorwerk.json` (engine; created on first run) and `game.settings.json` (`Settings.Get/Set/Save`).
+- **Built-in components** – `Transform`, `Velocity`, `Box`, `Sprite`, `Animator`, `Label`, plus the UI controls below.
+- **UI controls** – `Button`, `TextInput`, `Checkbox` (tick box with a label), `Slider` (drag or nudge between
+  min and max, optional step and label) and `Dropdown` (select list). Each is a component next to a `Transform`,
+  and each takes an `OnClick` or `OnChange` callback. They work with the mouse, the keyboard and every controller.
+  The `ui_up` / `ui_down` actions move focus, `ui_confirm` clicks, `ui_left` / `ui_right` nudge sliders, and
+  `ui_cancel` closes an open list. All of these can be rebound. `UiState.ListOpen` tells a scene that Escape / B
+  just closed a list, so it shouldn't also count as "back". The demo's Options screen uses all three new controls.
+- **Config** – `motorwerk.json` (engine; created on first run) and `game.settings.json` in the game's folder (`Settings.Get/Set/Save`).
 - **Saves** – `Saves.Save("slot1", data)` / `Saves.Load<T>("slot1")`, JSON in the per-user app-data folder.
 - **Fonts** – text uses the bundled Sarasa Gothic by default. `font` in `motorwerk.json` overrides it for every game, and a game can set its own with `engine.DefaultFont = engine.Assets.Font("my.ttf")` in `Init`, or per label / `UiState.Font`.
 - **Licenses** – everything we ship is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Add a row when you add a font, asset or library.

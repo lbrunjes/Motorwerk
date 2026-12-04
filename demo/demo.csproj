@@ -8,22 +8,32 @@
     <!-- The engine looks for game.dll next to itself by default. -->
     <AssemblyName>game</AssemblyName>
     <RootNamespace>Demo</RootNamespace>
+    <!-- Shown in the engine's discover mode list of games. -->
+    <AssemblyTitle>Motorwerk Demo</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <Authors>Motorwerk</Authors>
+    <Description>Coin grab for up to 8 players in a maze of 墙 walls, with names and rebindable controls.</Description>
     <HostOutDir>$(MSBuildThisFileDirectory)../motorwerk.host/bin/$(Configuration)/$(TargetFramework)/</HostOutDir>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- The engine is provided by the host at runtime, so don't copy it. -->
     <ProjectReference Include="..\motorwerk\motorwerk.csproj" Private="false" />
-    <None Include="assets/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Drop game.dll and its assets next to the engine so running the host project just works. -->
-  <Target Name="CopyGameToHost" AfterTargets="Build">
+  <!-- Packs README.md, config.json and assets/ into game.zip after each build. -->
+  <Import Project="..\motorwerk\build\Motorwerk.Game.targets" />
+
+  <!--
+    Drop game.dll and game.zip next to the engine so running the host project just works. The engine's own
+    assets/ folder is left alone; loose copies of this game's assets from older builds are removed from it.
+  -->
+  <Target Name="CopyGameToHost" AfterTargets="PackGameZip">
     <ItemGroup>
-      <GameAssets Include="assets/**" />
+      <StaleHostAssets Include="@(GameZipAssets->'$(HostOutDir)assets/%(RecursiveDir)%(Filename)%(Extension)')" />
     </ItemGroup>
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(HostOutDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(GameAssets)" DestinationFolder="$(HostOutDir)assets/%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetPath);$(GameZip)" DestinationFolder="$(HostOutDir)" SkipUnchangedFiles="true" />
+    <Delete Files="@(StaleHostAssets)" />
   </Target>
 
 </Project>

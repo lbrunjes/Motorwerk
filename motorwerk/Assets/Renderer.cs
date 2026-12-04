@@ -5,8 +5,11 @@ namespace Motorwerk;
 /// <summary>A loaded image. Handle is owned by the renderer.</summary>
 public sealed record Texture(nint Handle, int Width, int Height);
 
-/// <summary>A TrueType font file; the renderer opens it at whatever sizes are drawn.</summary>
-public sealed record Font(string Path)
+/// <summary>
+/// A TrueType font; the renderer opens it at whatever sizes are drawn. Fonts from <c>engine.Assets.Font</c>
+/// carry their bytes in <see cref="Data"/>; without them <see cref="Name"/> is a file path.
+/// </summary>
+public sealed record Font(string Name, byte[]? Data = null)
 {
     /// <summary>Sarasa Gothic, shipped with the engine in fonts/ (SIL Open Font License, see THIRD-PARTY-NOTICES.md).</summary>
     public static Font BuiltIn { get; } = new(System.IO.Path.Combine(AppContext.BaseDirectory, "fonts", "SarasaGothicSC-Regular.ttf"));
@@ -25,5 +28,6 @@ public interface IRenderer
     void DrawTexture(Texture texture, RectF? source, RectF dest, float rotation = 0, bool flipX = false);
     void DrawText(string text, Vector2 position, Color color, float size = 16, Font? font = null);
     Vector2 MeasureText(string text, float size = 16, Font? font = null);
-    Texture LoadTexture(string path);
+    /// <summary>Makes a texture from an image file's bytes (PNG, JPG, ...). Name is for error messages.</summary>
+    Texture LoadTexture(byte[] data, string name);
 }

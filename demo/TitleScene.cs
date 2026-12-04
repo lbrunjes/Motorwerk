@@ -19,7 +19,8 @@ sealed class TitleScene : Scene
 
         var play = World.Create(new Transform(new(center - 160, 280)), new Button("Play", new(320, 52), e => e.Scenes.Switch("play")));
         World.Create(new Transform(new(center - 160, 350)), new Button("Players & Controls", new(320, 52), e => e.Scenes.Switch("players")));
-        World.Create(new Transform(new(center - 160, 420)), new Button("Quit", new(320, 52), e => e.Quit()));
+        World.Create(new Transform(new(center - 160, 420)), new Button("Options", new(320, 52), e => e.Scenes.Switch("options")));
+        World.Create(new Transform(new(center - 160, 490)), new Button("Quit", new(320, 52), e => e.Quit()));
         World.Res<UiState>().Focused = play;
 
         Updates.Add((w, f) => { if (f.Engine.Actions.PressedByAnyone("back")) f.Engine.Quit(); });

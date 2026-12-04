@@ -11,7 +11,8 @@ sealed class SdlRenderer(nint renderer, Font? defaultFont) : IRenderer, IDisposa
     const int DebugGlyph = 8; // SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE
     const int TextCacheLimit = 512;
 
-    readonly Dictionary<(string Path, int Size), nint> fonts = [];
+    readonly Dictionary<(Font Font, int Size), nint> fonts = [];
+    readonly Dictionary<Font, (nint Memory, int Length)> fontMemory = []; // SDL_ttf reads fonts lazily, so their bytes must stay put
     readonly Dictionary<(nint Font, string Text, Color Color), (nint Texture, float W, float H)> textCache = [];
     readonly List<nint> textures = [];
 
@@ -90,10 +91,11 @@ sealed class SdlRenderer(nint renderer, Font? defaultFont) : IRenderer, IDisposa
         return new(w, h);
     }
 
-    public Texture LoadTexture(string path)
+    public unsafe Texture LoadTexture(byte[] data, string name)
     {
-        var handle = Image.LoadTexture(renderer, path);
-        if (handle == 0) throw new IOException($"Couldn't load image {path}: {SDL.GetError()}");
+        nint handle;
+        fixed (byte* bytes = data) handle = Image.LoadTextureIO(renderer, SDL.IOFromConstMem((nint)bytes, (nuint)data.Length), true);
+        if (handle == 0) throw new IOException($"Couldn't load image {name}: {SDL.GetError()}");
         SDL.SetTextureScaleMode(handle, SDL.ScaleMode.Nearest); // crisp pixel art
         SDL.GetTextureSize(handle, out var w, out var h);
         textures.Add(handle);
@@ -103,12 +105,23 @@ sealed class SdlRenderer(nint renderer, Font? defaultFont) : IRenderer, IDisposa
     nint OpenFont(Font? font, float size)
     {
         if (font is null) return 0;
-        var key = (font.Path, (int)MathF.Round(size));
-        if (!fonts.TryGetValue(key, out var handle))
+        var key = (font, (int)MathF.Round(size));
+        if (fonts.TryGetValue(key, out var handle)) return handle;
+        if (font.Data is { } data)
         {
-            fonts[key] = handle = TTF.OpenFont(font.Path, key.Item2);
-            if (handle == 0) Console.Error.WriteLine($"Couldn't open font {font.Path}: {SDL.GetError()}");
+            if (!fontMemory.TryGetValue(font, out var memory))
+            {
+                fontMemory[font] = memory = (System.Runtime.InteropServices.Marshal.AllocHGlobal(data.Length), data.Length);
+                System.Runtime.InteropServices.Marshal.Copy(data, 0, memory.Memory, data.Length);
+            }
+            handle = TTF.OpenFontIO(SDL.IOFromConstMem(memory.Memory, (nuint)memory.Length), true, key.Item2);
         }
+        else
+        {
+            handle = TTF.OpenFont(font.Name, key.Item2);
+        }
+        if (handle == 0) Log.Warn($"Couldn't open font {font.Name}: {SDL.GetError()}");
+        fonts[key] = handle;
         return handle;
     }
 
@@ -117,6 +130,8 @@ sealed class SdlRenderer(nint renderer, Font? defaultFont) : IRenderer, IDisposa
         foreach (var (texture, _, _) in textCache.Values) SDL.DestroyTexture(texture);
         foreach (var texture in textures) SDL.DestroyTexture(texture);
         foreach (var font in fonts.Values.Where(f => f != 0)) TTF.CloseFont(font);
+        foreach (var (memory, _) in fontMemory.Values) System.Runtime.InteropServices.Marshal.FreeHGlobal(memory);
+        fontMemory.Clear();
         textCache.Clear();
         textures.Clear();
         fonts.Clear();

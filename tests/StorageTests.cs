@@ -24,6 +24,17 @@ public class StorageTests
     }
 
     [Test]
+    public void OlderEngineConfigsGetDefaultsForNewKeys()
+    {
+        using var dir = new TempDir();
+        File.WriteAllText(dir.File("motorwerk.json"), """{ "width": 800 }""");
+        var config = EngineConfig.Load(dir.File("motorwerk.json"));
+        Assert.That(config.Width, Is.EqualTo(800));
+        Assert.That(config.GamesFolder, Is.EqualTo("games"));
+        Assert.That(config.Deadzone, Is.EqualTo(0.2f));
+    }
+
+    [Test]
     public void GameSettingsRoundTripAndFallBack()
     {
         using var dir = new TempDir();
@@ -47,12 +58,12 @@ public class StorageTests
         using var dir = new TempDir();
         File.WriteAllBytes(dir.File("coin.wav"), [0]);
         var audio = new NullAudio();
-        var assets = new Assets(dir.Path, new FakeRenderer(), audio);
+        using var assets = new Assets(dir.Path, null, new FakeRenderer(), audio);
 
         var coin = assets.Sound("coin.wav");
         Assert.That(assets.Sound("coin.wav"), Is.SameAs(coin));
-        Assert.That(coin.Path, Is.EqualTo(dir.File("coin.wav")));
-        Assert.Throws<FileNotFoundException>(() => assets.Sound("missing.wav"));
+        Assert.That(coin.Name, Is.EqualTo("coin.wav"));
+        Assert.That(assets.Sound("not-there.wav").Name, Is.EqualTo("not-there.wav"), "missing sounds fall back to the engine's blip");
 
         audio.Play(coin);
         Assert.That(audio.Played, Is.EqualTo(new[] { coin }));

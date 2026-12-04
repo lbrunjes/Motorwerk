@@ -1,0 +1,29 @@
+<Project>
+  <!--
+    Import this in a Motorwerk game's .csproj. After each build it packs the game's files into
+    $(TargetName).zip beside the dll (game.dll -> game.zip):
+
+      README.md      the game's readme   (set GameReadme to use another file)
+      config.json    the game's config, the default game settings   (set GameConfig to use another file)
+      assets/...     everything in the project's assets/ folder
+
+    The engine reads assets from the zip first, and config.json as defaults for engine.Settings.
+  -->
+  <Target Name="PackGameZip" AfterTargets="Build">
+    <PropertyGroup>
+      <GameReadme Condition="'$(GameReadme)' == ''">README.md</GameReadme>
+      <GameConfig Condition="'$(GameConfig)' == ''">config.json</GameConfig>
+      <GameZip>$(OutDir)$(TargetName).zip</GameZip>
+      <GameZipStage>$(IntermediateOutputPath)gamezip/</GameZipStage>
+    </PropertyGroup>
+    <ItemGroup>
+      <GameZipAssets Include="assets/**" />
+    </ItemGroup>
+    <RemoveDir Directories="$(GameZipStage)" />
+    <Copy SourceFiles="@(GameZipAssets)" DestinationFolder="$(GameZipStage)assets/%(RecursiveDir)" />
+    <Copy SourceFiles="$(GameReadme)" DestinationFiles="$(GameZipStage)README.md" Condition="Exists('$(GameReadme)')" />
+    <Copy SourceFiles="$(GameConfig)" DestinationFiles="$(GameZipStage)config.json" Condition="Exists('$(GameConfig)')" />
+    <MakeDir Directories="$(GameZipStage)" />
+    <ZipDirectory SourceDirectory="$(GameZipStage)" DestinationFile="$(GameZip)" Overwrite="true" />
+  </Target>
+</Project>

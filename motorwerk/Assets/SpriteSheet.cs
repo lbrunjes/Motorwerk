@@ -28,8 +28,12 @@ public sealed record SpriteSheet(Texture Texture, IReadOnlyList<RectF> Frames, I
         var frames = new List<RectF>();
         var durations = new List<float>();
 
+        // "cell": [0, 0] means one frame covering the whole image.
         if (root.TryGetProperty("cell", out var cell))
-            frames.AddRange(Grid(texture, cell[0].GetInt32(), cell[1].GetInt32()).Frames);
+        {
+            var (w, h) = (cell[0].GetInt32(), cell[1].GetInt32());
+            frames.AddRange(Grid(texture, w > 0 ? w : texture.Width, h > 0 ? h : texture.Height).Frames);
+        }
         if (root.TryGetProperty("frames", out var list))
         {
             var items = list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : list.EnumerateObject().Select(p => p.Value);

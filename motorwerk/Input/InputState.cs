@@ -32,6 +32,8 @@ public sealed class InputState
 
     public Gamepad[] Pads { get; } = [.. Enumerable.Range(0, MaxPads).Select(_ => new Gamepad())];
     public Vector2 MousePosition { get; internal set; }
+    /// <summary>Where the mouse was last frame (MousePosition != PreviousMousePosition means it moved).</summary>
+    public Vector2 PreviousMousePosition { get; private set; }
 
     /// <summary>Text typed this frame (already respects shift, keyboard layout, IME).</summary>
     public string TypedText { get; internal set; } = "";
@@ -71,6 +73,7 @@ public sealed class InputState
     {
         Keys.CopyTo(PrevKeys);
         Mouse.CopyTo(PrevMouse);
+        PreviousMousePosition = MousePosition;
         foreach (var pad in Pads)
         {
             pad.Now.CopyTo(pad.Prev);
