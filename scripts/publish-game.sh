@@ -3,11 +3,26 @@
 # Copy that folder into a Motorwerk install's games/ folder and it shows up in discover mode (Motorwerk --discover).
 # The game's .csproj must import motorwerk/build/Motorwerk.Game.targets (see demo/demo.csproj).
 # Usage: scripts/publish-game.sh [path/to/game.csproj] [output folder, default out/games]
+# Paths you give are relative to where you run the script; the defaults are relative to the repo.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-GAME="${1:-demo/demo.csproj}"
-OUT_ROOT="${2:-out/games}"
-NAME="$(dotnet msbuild "$GAME" -getProperty:AssemblyName)"
+absolute() {
+  case "$1" in
+    /*) echo "$1" ;;
+    *) echo "$PWD/$1" ;;
+  esac
+}
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GAME="$(absolute "${1:-$ROOT/demo/demo.csproj}")"
+OUT_ROOT="$(absolute "${2:-$ROOT/out/games}")"
+cd "$ROOT"
+if [ ! -f "$GAME" ]; then
+  echo "Game project not found: $GAME" >&2
+  exit 1
+fi
+if ! NAME="$(dotnet msbuild "$GAME" -getProperty:AssemblyName)"; then
+  echo "$NAME" >&2
+  exit 1
+fi
 WORK="out/obj/game-$NAME"
 
 rm -rf "$WORK"
