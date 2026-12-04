@@ -1,15 +1,14 @@
 # Motorwerk
 A modular video game engine we are setting up to support vibe coding simple games for the kids
 
-**Making a game with an AI agent?** Point it at [AGENTS.md](AGENTS.md): it covers the project template, the engine
-API, the sandbox rules, and how to build, run and check a game headless.
+**Making a game with an AI agent** Point it at [AGENTS.md](AGENTS.md): it covers the project template, the engine
+API, the sandbox rules, and how to build, run and check a game headless. this should let you one shot a bad version of a game and then iterate on it.
 
 ## Targets
 - target: windows, and x64 linux. 
 - support up to 8 controllers for local multiplayer. 
-- support loading games via class libraries that implement the IGmae interface. by default we look for game.dll in the same folder as the engine.
+- support loading games via class libraries that implement the IGame interface by default we look for game.dll in the same folder as the engine.
 - support loading the game via roslyn compliation from a csproj file
-
 - use an ecs style game implementation to allow game objects to dynmaically grow.
 - have a config file in the root that stores engine settings as well as a separate game settings file
 - support save games in a simple format.
@@ -41,8 +40,7 @@ Publishing makes `out/<rid>/Motorwerk(.exe)`: one self-contained file (no .NET i
 `game.dll`, `game.zip`, the engine's `assets/`, `fonts/`, `icon/` and `THIRD-PARTY-NOTICES.md`. The `.csproj` loader works in that
 build too.
 
-**Hot reload:** `--hot-reload` with a game's `.csproj` watches its folder (code, `config.json`, `assets/`; not
-`bin/`, `obj/`, the game's settings file or hidden files) and rebuilds in the background after you save. When the build
+**Hot reload:** `--hot-reload` with relevant `.csproj` watches its folder and rebuilds in the background after updates. When the build
 works, a green banner says a new version is ready. Nothing changes until you press F5 or click the banner, so players can
 finish their round first; then the game restarts on the new version, keeping settings and saves. A build that fails
 shows a red banner and the error is in `logs/motorwerk.log`; the running version carries on. Old versions stay in
@@ -50,11 +48,9 @@ memory until Motorwerk exits.
 
 `Motorwerk --help` lists every option.
 
-**Icons:** the Motorwerk gear is the default. A game overrides it by shipping `assets/icon.png`, a square
-PNG (256×256 is plenty). It is packed into the game's zip with the rest of `assets/`.
+**Icons:** the Motorwerk gear is the default. A game overrides it using `assets/icon.png` packed into the game's zip with the rest of `assets/`.
 - **Window icon:** set at runtime. `IGame.Icon` can point at another file.
-- **Discover list:** shown beside the game's row. Discover reads the game without running it, so it only ever
-  looks for `assets/icon.png`, never `IGame.Icon`.
+- **Discover list:** shown beside the game's row. Discover uses `assets/icon.png`, never `IGame.Icon`.
 - **Windows `.exe` icon:** `scripts/publish.sh` / `.ps1` turn `icon.png` (or an `assets/icon.ico`) into it.
   `publish-game` doesn't, since a game alone has no `.exe`. Linux executables have no embedded icon; the
   window icon still applies there.
@@ -112,6 +108,8 @@ The demo's round length and coin bonus live in `demo/config.json`.
 **Publishing just a game:** `scripts/publish-game.sh path/to/game.csproj` (or `scripts\publish-game.ps1 -Game ...`)
 builds it in Release and writes `out/games/<name>/<name>.dll` + `<name>.zip`. Copy that folder into a Motorwerk
 install's `games/` folder and it shows up in discover mode.
+
+**Loading Assets**
 
 `engine.Assets.Texture("hero.png")` looks in:
 
@@ -171,5 +169,5 @@ public class MyGame : IGame
   just closed a list, so it shouldn't also count as "back". The demo's Options screen uses all three new controls.
 - **Config** – `motorwerk.json` (engine; created on first run) and `game.settings.json` in the game's folder (`Settings.Get/Set/Save`).
 - **Saves** – `Saves.Save("slot1", data)` / `Saves.Load<T>("slot1")`, JSON in the per-user app-data folder.
-- **Fonts** – text uses the bundled Sarasa Gothic by default. `font` in `motorwerk.json` overrides it for every game, and a game can set its own with `engine.DefaultFont = engine.Assets.Font("my.ttf")` in `Init`, or per label / `UiState.Font`.
-- **Licenses** – everything we ship is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Add a row when you add a font, asset or library.
+- **Fonts** – text uses the bundled Sarasa Gothic by default. `font` in `motorwerk.json` overrides it for every game,  a game can set its own with `engine.DefaultFont = engine.Assets.Font("my.ttf")` in `Init`, or per label / `UiState.Font`.
+- **Licenses** –  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). 
