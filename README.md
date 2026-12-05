@@ -23,7 +23,7 @@ API, the sandbox rules, and how to build, run and check a game headless. this sh
 | `motorwerk.host/` | The `Motorwerk` executable: reads `motorwerk.json`, loads the game, runs the window. |
 | `demo/` | Demo game. Builds to `game.dll` + `game.zip` (its assets) and copies both next to the host. |
 | `tests/` | NUnit tests (no window needed). |
-| `scripts/` | `publish.sh` / `publish.ps1` make a self-contained `out/<rid>/` folder (engine + game); `publish-game.sh` / `.ps1` publish just a game. |
+| `scripts/` | `publish.sh` / `publish.ps1` build the engine for every platform with all the games, and zip each; `publish-game.sh` / `.ps1` publish just a game; `make-signing-cert.sh` makes a code-signing certificate. |
 
 ## Running
 ```sh
@@ -33,12 +33,26 @@ dotnet run --project motorwerk.host -- demo/demo.csproj   # compiles the game's 
 dotnet run --project motorwerk.host -- demo/demo.csproj --hot-reload   # rebuilds when you save; F5 swaps
 dotnet run --project motorwerk.host -- --discover          # lists the games found and runs the one you pick
 dotnet test
-scripts/publish.sh linux-x64                   # or: scripts\publish.ps1 -Rid win-x64
+scripts/publish.sh                             # every platform, every game, zipped (or: scripts\publish.ps1)
+scripts/publish.sh linux-x64                   # just one platform
 scripts/publish-game.sh demo/demo.csproj       # just the game: out/games/game/game.dll + game.zip
 ```
-Publishing makes `out/<rid>/Motorwerk(.exe)`: one self-contained file (no .NET install needed). Beside it go
-`game.dll`, `game.zip`, the engine's `assets/`, `fonts/`, `icon/` and `THIRD-PARTY-NOTICES.md`. The `.csproj` loader works in that
-build too.
+Publishing builds Windows (`win-x64`) and Linux (`linux-x64`) by default. For each it makes `out/<rid>/`:
+- `Motorwerk(.exe)`: one self-contained file (no .NET install needed);
+- `game.dll` and `game.zip`: the main game, the demo unless you pass `--game path/to/game.csproj`;
+- `games/<name>/<name>.dll` and `.zip`: every project in the repo's `games/` folder, which `--discover` lists;
+- the engine's `assets/`, `fonts/`, `icon/` and `THIRD-PARTY-NOTICES.md`.
+
+Each folder is then zipped whole as `out/motorwerk-<version>-<rid>.zip`. The `.csproj` loader works in that build too.
+Each platform folder is wiped and rebuilt every time, so don't keep anything of your own in `out/<rid>/`.
+
+**Signing:** `scripts/make-signing-cert.sh [name] [folder]` makes your own certificate authority, a certificate signing
+request and a code-signing certificate signed by that CA (default: `~/.ssh/brunjes_labs_*`). When
+`~/.ssh/brunjes_labs_codesign.pfx` exists, publishing Authenticode-signs `Motorwerk.exe` and every game dll with it
+(on Linux this needs `sudo apt install osslsigncode`; `publish.ps1` signs on Windows with no extra tools).
+`MOTORWERK_SIGNING_PFX` and `MOTORWERK_PFX_PASSWORD` pick another certificate. `MOTORWERK_TIMESTAMP_URL` adds a timestamp,
+so signatures outlive the certificate. Discover shows each game's signature. A game signed by your own CA reads
+"not trusted" until the computer trusts your CA's `.crt`.
 
 **Hot reload:** `--hot-reload` with relevant `.csproj` watches its folder and rebuilds in the background after updates. When the build
 works, a green banner says a new version is ready. Nothing changes until you press F5 or click the banner, so players can
