@@ -8,7 +8,7 @@
     <AssemblyName>Motorwerk.Engine</AssemblyName>
     <RootNamespace>Motorwerk</RootNamespace>
     <!-- The engine version: written to the log and shown by discover mode's games list. -->
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Authors>Motorwerk</Authors>
     <Description>A small modular 2D engine for making simple games with kids.</Description>
     <!-- Reading assembly metadata from memory for Roslyn in single-file builds. -->
