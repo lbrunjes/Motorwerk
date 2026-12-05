@@ -55,7 +55,7 @@ memory until Motorwerk exits.
   `publish-game` doesn't, since a game alone has no `.exe`. Linux executables have no embedded icon; the
   window icon still applies there.
 
-To redraw the Motorwerk logo, run `python3 scripts/make-icon.py`.
+To redraw the Motorwerk logo, run `python3 scripts/make-icon.py`. To redraw the controller button icons, run `python3 scripts/make-pad-icons.py`.
 
 **Discover mode** (`--discover`, or when the configured game isn't there) lists every game `.dll` in the
 engine folder and in `games/` (`"gamesFolder"` in `motorwerk.json`), one subfolder deep, e.g.
@@ -157,10 +157,14 @@ public class MyGame : IGame
   For a controls menu, `Actions.Capture(player)` returns the key/button/stick just pressed and `Rebind(player, action, bindings)` changes one player.
   Save with `Settings.Set("bindings", Actions.Export())`; the engine loads `"bindings"` from `game.settings.json` at start-up.
   The UI uses the `ui_up`, `ui_down` and `ui_confirm` actions, which games can rebind too. The demo's Players & Controls screen shows it all.
+- **Button icons** – Xbox-style controller icons, the same in every game (`assets/pad/buttons.png`). Write
+  `"Press {jump} to jump"` in any `Label`, `Button` or `Checkbox` to show the button bound to an action (it follows rebinding),
+  `"{Pad.South}"` for one button, or `"{Pad.DPad}"` / `"{Pad.LStick}"` for the whole D-pad or stick. The `Icon("jump")`
+  component shows one on its own, and `Icons.MeasureText` measures text holding them.
 - **Noise** – seeded 2D simplex noise: `new Noise(42).Sample(x, y)` or `.Fractal(x * 0.01f, y * 0.01f, octaves: 5)`, both -1..1. Handy for terrain, clouds and wobble.
 - **Assets** – `Assets.Texture/Font/Sound/Text/Sheet(...)` and `Assets.Exists(...)`; see *Game assets* below. Sprite sheets can be a grid, Aseprite / TexturePacker JSON, or a small hand-written JSON (see `demo/assets/hero.json`).
 - **Audio** – `var coin = engine.Assets.Sound("coin.wav");` then `engine.Audio.Play(coin)` (optional volume 0–1; `engine.Audio.Volume` is the master). WAV only; any number of sounds can overlap. Without a sound device the game simply runs silent.
-- **Built-in components** – `Transform`, `Velocity`, `Box`, `Sprite`, `Animator`, `Label`, plus the UI controls below.
+- **Built-in components** – `Transform`, `Velocity`, `Box`, `Sprite`, `Animator`, `Label`, `Icon`, plus the UI controls below.
 - **UI controls** – `Button`, `TextInput`, `Checkbox` (tick box with a label), `Slider` (drag or nudge between
   min and max, optional step and label) and `Dropdown` (select list). Each is a component next to a `Transform`,
   and each takes an `OnClick` or `OnChange` callback. They work with the mouse, the keyboard and every controller.

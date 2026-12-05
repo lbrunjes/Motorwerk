@@ -192,8 +192,8 @@ public static class Ui
                 r.FillRect(square, ui.Hovered == e ? ui.HoverFill : ui.Fill);
                 r.StrokeRect(square, border);
                 if (check.Checked) r.FillRect(new(square.X + 5, square.Y + 5, square.W - 10, square.H - 10), ui.Accent);
-                var label = r.MeasureText(check.Text, ui.TextSize, ui.Font);
-                r.DrawText(check.Text, new(square.X + side + 10, rect.Center.Y - label.Y / 2), ui.TextColor, ui.TextSize, ui.Font);
+                var label = Icons.MeasureText(w, r, check.Text, ui.TextSize, ui.Font);
+                Icons.DrawText(w, r, check.Text, new(square.X + side + 10, rect.Center.Y - label.Y / 2), ui.TextColor, ui.TextSize, ui.Font);
                 if (focused) r.StrokeRect(rect, border);
                 continue;
             }
@@ -226,11 +226,19 @@ public static class Ui
 
             var isBox = w.TryGet<TextInput>(e, out var box);
             var text = isBox ? (box.Value.Length > 0 ? box.Value : box.Placeholder) : w.Get<Button>(e).Text;
-            var textSize = r.MeasureText(text, ui.TextSize, ui.Font);
+            // Typed text is drawn as written; button text may hold {action} icons.
+            var textSize = isBox ? r.MeasureText(text, ui.TextSize, ui.Font) : Icons.MeasureText(w, r, text, ui.TextSize, ui.Font);
             var pos = isBox
                 ? new Vector2(rect.X + 10, rect.Center.Y - textSize.Y / 2)
                 : rect.Center - textSize / 2;
-            r.DrawText(text, pos, isBox && box.Value.Length == 0 ? ui.Border : ui.TextColor, ui.TextSize, ui.Font);
+            if (isBox)
+            {
+                r.DrawText(text, pos, box.Value.Length == 0 ? ui.Border : ui.TextColor, ui.TextSize, ui.Font);
+            }
+            else
+            {
+                Icons.DrawText(w, r, text, pos, ui.TextColor, ui.TextSize, ui.Font);
+            }
             if (isBox && focused && caretOn)
             {
                 var x = box.Value.Length > 0 ? pos.X + textSize.X + 2 : pos.X;
