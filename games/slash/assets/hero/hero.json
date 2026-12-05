@@ -1,0 +1,141 @@
+// players: 48x32 frames, one row per action; p1.png ... p8.png share this. Made by tools/make-sprites.py
+{
+  "cell": [
+    48,
+    32
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "frameTime": 0.2,
+      "loop": true
+    },
+    "run": {
+      "frames": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "frameTime": 0.08,
+      "loop": true
+    },
+    "jump": {
+      "frames": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "frameTime": 0.06,
+      "loop": false
+    },
+    "fall": {
+      "frames": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "frameTime": 0.1,
+      "loop": true
+    },
+    "duck": {
+      "frames": [
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "frameTime": 0.035,
+      "loop": false
+    },
+    "climb": {
+      "frames": [
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "frameTime": 0.12,
+      "loop": true
+    },
+    "slash": {
+      "frames": [
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "frameTime": 0.036,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "frameTime": 0.06,
+      "loop": false
+    },
+    "die": {
+      "frames": [
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "frameTime": 0.12,
+      "loop": false
+    },
+    "gun": {
+      "frames": [
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "frameTime": 0.05,
+      "loop": false
+    },
+    "warpin": {
+      "frames": [
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "frameTime": 0.1,
+      "loop": false
+    },
+    "warpout": {
+      "frames": [
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "frameTime": 0.1,
+      "loop": false
+    }
+  }
+}

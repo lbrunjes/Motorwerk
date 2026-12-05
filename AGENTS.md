@@ -195,7 +195,8 @@ Everything is in the `Motorwerk` namespace. `Vector2` comes from `System.Numeric
     | `Box(Size, Color, Filled, Layer)` | a filled or outlined rectangle |
     | `Sprite(Sheet, Frame, FlipX, Layer)` | an image or sprite-sheet frame |
     | `Animator(Current)` | plays a sprite animation; switch with `anim.Play("walk")` |
-    | `Label(Value, Color, Size, Font, Layer)` | text |
+    | `Label(Value, Color, Size, Font, Layer)` | text; `{action}` in it draws a controller button icon (see *Input*) |
+    | `Icon(Action, Player, Size, Layer)` | the controller button bound to an action, as an icon |
 
   - **Your own:** any record works as a component, e.g. `record Player(int Index)`.
 - **Systems:**
@@ -203,7 +204,7 @@ Everything is in the `Motorwerk` namespace. `Vector2` comes from `System.Numeric
     `f.Engine` and `f.Input`. Add them with `Updates.Add(...)` in `Enter`.
   - **Draw:** `(World w, IRenderer r)`, added with `Draws.Add(...)`. The renderer offers `FillRect`,
     `StrokeRect`, `DrawText`, `DrawTexture` and `MeasureText`.
-  - **Built in:** every scene already runs movement, animation, UI, and the box/sprite/label drawing.
+  - **Built in:** every scene already runs movement, animation, UI, and the box/sprite/label/icon drawing.
     `new Scene(defaults: false)` starts with none.
 - **Collisions:** there's no physics. Use `RectF(position, size)`, with `Overlaps(other)` and `Contains(point)`.
 
@@ -234,6 +235,14 @@ list is open, `UiState.ListOpen` is true: don't treat "back" as leaving the scre
 - **Rebinding:** players can rebind controls through `Actions.Rebind` and `Actions.Capture(player)`.
   Persist them with `Settings.Set("bindings", Actions.Export())` (the engine loads `"bindings"` at start).
   The demo's `PlayersScene` is a full controls screen.
+- **Showing buttons:** never write "A" or "Pad X" yourself. Show the engine's controller icons (Xbox layout),
+  so every game looks the same and the hint follows rebinding:
+  - in `Label`, `Button` and `Checkbox` text: `"Press {jump} to jump"` draws the button bound to `"jump"` for
+    player 1. `"{Pad.South}"`, `"{Pad.LeftShoulder}"` or `"{Pad.LeftX+}"` draw one button, written as bindings
+    are. `"{Pad.DPad}"`, `"{Pad.LStick}"` and `"{Pad.RStick}"` draw the whole D-pad or stick, for "move";
+  - an action with no controller binding shows its key's name instead; other braces are drawn as written;
+  - as an entity: `World.Create(new Transform(new(x, y)), new Icon("jump", Player: 0, Size: 32))`;
+  - to centre such text, measure it with `Icons.MeasureText(engine, text, size)`, not `Renderer.MeasureText`.
 
 ### Assets (`engine.Assets`)
 - **Loading:** `Texture("hero.png")`, `Sound("coin.wav")` (.wav only), `Font("fonts/fun.ttf")` and
@@ -307,5 +316,6 @@ logs:**
 - [ ] It runs through the host, and the log shows no `Not sandboxed` or `Asset not found` warnings.
 - [ ] You checked a screenshot of each screen you built.
 - [ ] Every screen works with a gamepad or keyboard alone: a button is focused, and "back" leaves the screen.
+- [ ] Controller hints use `{action}` icons (or `Icon`), not button letters typed out.
 - [ ] Tunable numbers are in `config.json`, and saves and settings go through `engine.Saves`/`engine.Settings`.
 - [ ] A `README.md` in the game folder says how to play.

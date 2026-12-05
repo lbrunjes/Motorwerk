@@ -15,10 +15,12 @@ sealed class FakeRenderer : IRenderer
     public void DrawText(string text, Vector2 position, Color color, float size = 16, Font? font = null) => Calls.Add($"text {text}");
     public Vector2 MeasureText(string text, float size = 16, Font? font = null) => new(text.Length * 10, size);
     public List<(string Name, byte[] Data)> Loaded { get; } = [];
+    /// <summary>The size every loaded texture claims to be.</summary>
+    public (int Width, int Height) TextureSize { get; set; } = (64, 32);
     public Texture LoadTexture(byte[] data, string name)
     {
         Loaded.Add((name, data));
-        return new(Loaded.Count, 64, 32);
+        return new(Loaded.Count, TextureSize.Width, TextureSize.Height);
     }
 }
 

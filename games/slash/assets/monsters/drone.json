@@ -1,0 +1,53 @@
+// drone: 24x24 frames, one row per action, made by tools/make-sprites.py
+{
+  "cell": [
+    24,
+    24
+  ],
+  "animations": {
+    "fly": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "frameTime": 0.06,
+      "loop": true
+    },
+    "shoot": {
+      "frames": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "frameTime": 0.08,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "frameTime": 0.05,
+      "loop": false
+    },
+    "die": {
+      "frames": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "frameTime": 0.1,
+      "loop": false
+    }
+  }
+}

@@ -46,6 +46,8 @@ public static class Systems
     public static void DrawLabels(World w, IRenderer r)
     {
         foreach (var (_, t, l) in w.Query<Transform, Label>().OrderBy(x => x.B.Layer))
-            r.DrawText(l.Value, t.Position, l.Color, l.Size * t.Scale, l.Font);
+        {
+            Icons.DrawText(w, r, l.Value, t.Position, l.Color, l.Size * t.Scale, l.Font);
+        }
     }
 }

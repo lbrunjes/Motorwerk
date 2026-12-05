@@ -81,6 +81,7 @@ public sealed class Engine
         Renderer.Clear(Scenes.Current?.Background ?? Color.Black);
         foreach (var scene in Scenes.Stack)
         {
+            scene.World.Res<IconSource>().Engine = this;
             foreach (var system in scene.Draws)
                 system(scene.World, Renderer);
         }

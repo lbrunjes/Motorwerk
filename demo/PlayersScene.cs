@@ -112,7 +112,7 @@ sealed class PlayersScene : Scene
                 {
                     bind.Player == 0 ? bindings.FirstOrDefault(b => b.IsKeyboard) : null,
                     bindings.FirstOrDefault(b => !b.IsKeyboard),
-                }.OfType<Binding>().Select(b => b.Label).DefaultIfEmpty("(none)"));
+                }.OfType<Binding>().Select(b => Icons.FrameOf(b) is null ? b.Label : $"{{{b}}}").DefaultIfEmpty("(none)"));
             World.Set(e, button with { Text = text });
         }
     }

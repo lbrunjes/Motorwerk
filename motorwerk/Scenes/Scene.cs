@@ -4,14 +4,14 @@ namespace Motorwerk;
 /// One screen of a game (title, level, pause menu...). Use it directly with an object
 /// initializer, or subclass it and override <see cref="Enter"/> to build the world.
 /// </summary>
-/// <param name="defaults">Include the built-in move/animate/UI systems and box/sprite/label/UI drawing.</param>
+/// <param name="defaults">Include the built-in move/animate/UI systems and box/sprite/label/icon/UI drawing.</param>
 public class Scene(bool defaults = true)
 {
     public string Name { get; internal set; } = "";
     public World World { get; } = new();
     public Color Background { get; set; } = Color.Black;
     public List<UpdateSystem> Updates { get; } = defaults ? [Systems.Move, Systems.Animate, Ui.Update] : [];
-    public List<DrawSystem> Draws { get; } = defaults ? [Systems.DrawBoxes, Systems.DrawSprites, Systems.DrawLabels, Ui.Draw] : [];
+    public List<DrawSystem> Draws { get; } = defaults ? [Systems.DrawBoxes, Systems.DrawSprites, Systems.DrawLabels, Icons.Draw, Ui.Draw] : [];
 
     public virtual void Enter(Engine engine) { }
     public virtual void Exit(Engine engine) { }
