@@ -2,7 +2,8 @@ namespace Motorwerk;
 
 /// <summary>
 /// Discover mode: the engine's own "game" listing every game found on disk with its version,
-/// author and description. Pick one and press Play to start it in the same window.
+/// author and description. The highlighted game follows the focus; press Play, or A / Enter on the highlighted
+/// game (a click picks it, a second click plays it), to start it in the same window.
 /// </summary>
 sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, string? error = null) : IGame
 {
@@ -56,7 +57,17 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
                 var dll = game.DllVersion.Length > 0 ? $" (dll {game.DllVersion})" : "";
                 buttons.Add(World.Create(
                     new Transform(new(left, y)),
-                    new Button($"{game.Title}   v{game.Version}{dll}{by}", new(screen.X - 40 - left, 44), _ => Select(buttons, i, notice, play, message))));
+                    new Button($"{game.Title}   v{game.Version}{dll}{by}", new(screen.X - 40 - left, 44), e =>
+                    {
+                        if (selected == i)
+                        {
+                            Play(e, notice, play);
+                        }
+                        else
+                        {
+                            Select(buttons, i, notice, play, message);
+                        }
+                    })));
                 var about = game.Description.Length > 0 ? game.Description : Path.GetFileName(game.Path);
                 World.Create(new Transform(new(left + 8, y + 50)), new Label(about, Color.Gray, 16));
 
@@ -80,7 +91,19 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
             {
                 Select(buttons, 0, notice, play, message);
                 World.Res<UiState>().Focused = buttons[0];
+                var hint = "{ui_confirm} plays the highlighted game";
+                World.Create(new Transform(new((screen.X - Icons.MeasureText(engine, hint, 18).X) / 2, screen.Y - 62)), new Label(hint, Color.Gray, 18));
             }
+
+            // Moving the focus (D-pad, stick or arrows) onto a game highlights it, so A then starts that game.
+            Updates.Add((w, _) =>
+            {
+                var focused = buttons.FindIndex(b => b == w.Res<UiState>().Focused);
+                if (focused >= 0 && focused != selected)
+                {
+                    Select(buttons, focused, notice, play, message);
+                }
+            });
         }
 
         /// <summary>Sandboxed games start straight away; others need a second press, after a warning.</summary>

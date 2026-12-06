@@ -17,7 +17,7 @@ Then build your own levels in the level editor.
 | Climb a ladder | W / S or ↑ / ↓ | Up / Down |
 | Go through a door | W or ↑ in front of it | Up |
 | Drop through a one-way floor | Down + Jump | Down + A |
-| Back to the menu | Esc | Back or B |
+| Back to the menu (press twice; on the title screen this quits) | Esc | B or Back |
 
 - Player 1 uses the keyboard or the first gamepad. Plug in more gamepads and more players join straight away.
 - Shots go where you aim: push the right stick, or (player 1) point the mouse, and a crosshair shows where.

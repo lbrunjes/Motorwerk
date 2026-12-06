@@ -20,7 +20,7 @@ public class LogAndDiscoverTests
         Assert.That(previous, Does.Contain("first run").And.Contain("WARN  [Space Game] low fuel"));
         Assert.That(current, Does.Contain("ERROR [engine] second run").And.Contain("boom").And.Not.Contain("first run"));
         Assert.That(current, Does.Contain($"Motorwerk {Log.EngineVersion}").And.Contain("OS:").And.Contain("Runtime:"));
-        Assert.That(Log.EngineVersion, Is.EqualTo("0.1.1"));
+        Assert.That(Log.EngineVersion, Is.EqualTo("0.1.3"));
     }
 
     [Test]

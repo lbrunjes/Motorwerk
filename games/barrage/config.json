@@ -1,0 +1,37 @@
+{
+  // BARRAGE defaults. Players' own changes go to the game's settings file; anything not set there comes from here.
+  // What the New Game screen starts with (players' own choices are saved over these).
+  "tanks": 2,
+  "rounds": 5,
+  "edges": 0,                 // 0 = open (shells fly off), 1 = wrap round, 2 = rubber walls, 3 = random each round
+  "wind": 2,                  // 0 = no wind, 1 = changes each round, 2 = changes each shot
+  "cpuLevel": 1,              // 0 = easy (fires at random), 1 = normal, 2 = hard
+
+  // Speeds are pixels per second, angles degrees. Power runs from 0 to 1000.
+  "tuning": {
+    "Gravity": 500,
+    "PowerScale": 2.1,        // launch speed per point of power (1000 power = 2100 px/s)
+    "MaxWind": 300,           // strongest wind speed (pixels per second)
+    "WindChange": 60,         // with wind that changes each shot, how much it can shift between turns
+    "WindDrag": 0.1,          // how quickly the air drags a shell's sideways speed towards the wind's (per second)
+    "TankHealth": 100,
+    "AimSpeed": 50,           // degrees per second while an aim button is held
+    "PowerSpeed": 250,        // power per second while a power button is held
+    "SafeFall": 24,           // tanks can drop this far without harm...
+    "FallDamage": 0.5,        // ...then lose this much health per pixel
+    "StartMoney": 1000,
+    "RoundMoney": 400,        // everyone gets this after each round
+    "KillBonus": 1000,        // paid for each enemy tank you blow up
+    "WinBonus": 750,          // paid to the last tank standing
+    "WallBounce": 1.0,        // how much sideways speed a shell keeps when it bounces off a rubber wall
+    "CpuThinkSeconds": 1.2,
+    "CpuErrorNormal": 70,     // how far off (in power) a normal CPU's shots can be
+    "CpuErrorHard": 12,       // ...and a hard CPU's
+    "GhostPower": 800         // a shot fired at exactly this power passes through the ground
+  }
+
+  // To change the weapons, add a "weapons" list here. Each entry looks like:
+  // { "Name": "Heavy Shell", "Price": 400, "Bundle": 3, "Radius": 46, "Damage": 55,
+  //   "Shots": 1, "Spread": 0, "Dirt": false, "Color": "#ffb347" }
+  // The first weapon should have a Price of 0: that one is free and never runs out.
+}

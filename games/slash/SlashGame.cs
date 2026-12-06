@@ -41,7 +41,7 @@ public sealed class SlashGame : IGame
         engine.Actions.Bind("tool", "T", "Pad.LeftStick");
         engine.Actions.Bind("undo", "U", "Backspace", "Pad.RightStick");
         engine.Actions.Bind("test", "F5", "Pad.Start");
-        engine.Actions.Bind("back", "Escape", "Pad.Back", "Pad.East");
+        engine.Actions.Bind("back", "Escape", "Pad.East", "Pad.Back");
         engine.Audio.Volume = engine.Settings.Get("volume", 1f);
         engine.Scenes.Register("title", () => new TitleScene());
         engine.Scenes.Register("editmenu", () => new EditorMenuScene());
