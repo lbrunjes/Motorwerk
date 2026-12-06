@@ -86,13 +86,31 @@ sealed class TitleScene : Scene
 
         Menu.Centered(this, engine, "Move: WASD / arrows    Jump: Space    Shoot: J    Slash: K    Duck: S / Down", 568, Color.White, 18);
         Menu.Centered(this, engine, "Pad: {Pad.LStick} or {Pad.DPad} move, {jump} jump, {shoot} shoot, {melee} slash.   Up at a door to go through it.", 598, Color.White, 18);
-        Menu.Centered(this, engine, "Plug in more controllers to play together (up to 8).", 640, Color.Gray, 18);
+        const string plugText = "Plug in more controllers to play together (up to 8).";
+        const string quitText = "Press {back} again to quit //SLASH//";
+        var plug = Menu.Centered(this, engine, plugText, 640, Color.Gray, 18);
+        var ask = Menu.Centered(this, engine, quitText, 640, Color.Gold, 18);
+        World.Set(ask, World.Get<Label>(ask) with { Value = "" });
 
+        // B sits right next to A on a pad, so the first press of back only asks; a second within 3 seconds quits.
+        var asking = 0f;
         Updates.Add((w, f) =>
         {
+            var wasAsking = asking > 0;
+            asking = MathF.Max(0, asking - f.Dt);
             if (f.Engine.Actions.PressedByAnyone("back"))
             {
-                f.Engine.Quit();
+                if (asking > 0)
+                {
+                    f.Engine.Quit();
+                    return;
+                }
+                asking = 3;
+            }
+            if (asking > 0 != wasAsking)
+            {
+                w.Set(plug, w.Get<Label>(plug) with { Value = asking > 0 ? "" : plugText });
+                w.Set(ask, w.Get<Label>(ask) with { Value = asking > 0 ? quitText : "" });
             }
         });
     }

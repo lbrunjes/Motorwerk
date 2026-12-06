@@ -1,0 +1,54 @@
+{
+  "players": 2,
+  "cpus": 1,
+  "rounds": 2,
+  "edges": 2,
+  "colors": [
+    "#c070ff"
+  ],
+  "wind": 1,
+  "cpuLevel": 0,
+  "tanks": 3,
+  "seats": [
+    {
+      "Name": "Hunter",
+      "Color": "#ffffff",
+      "Cpu": false
+    },
+    {
+      "Name": "DAD RULES #1",
+      "Color": "#b5ff4a",
+      "Cpu": false
+    },
+    {
+      "Name": "Mr Stupid",
+      "Color": "#ff9a3c",
+      "Cpu": true
+    },
+    {
+      "Name": "CPU 4",
+      "Color": "#ffd84a",
+      "Cpu": true
+    },
+    {
+      "Name": "CPU 5",
+      "Color": "#c070ff",
+      "Cpu": true
+    },
+    {
+      "Name": "CPU 6",
+      "Color": "#ff9a3c",
+      "Cpu": true
+    },
+    {
+      "Name": "CPU 7",
+      "Color": "#40e0e0",
+      "Cpu": true
+    },
+    {
+      "Name": "CPU 8",
+      "Color": "#ff70b0",
+      "Cpu": true
+    }
+  ]
+}

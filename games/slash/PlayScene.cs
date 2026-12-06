@@ -99,6 +99,8 @@ sealed class PlayScene(List<LevelData> levels, int index, int? editing, int[]? k
     float exitClock = -1; // once the first player is home: seconds left for the rest, or -1
     string banner = "";
     float bannerTime;
+    float leaveAsk; // seconds left to press back again and leave the level; 0 = not asked
+    const float LeaveSeconds = 3;
 
     public override void Enter(Engine engine)
     {
@@ -834,10 +836,16 @@ sealed class PlayScene(List<LevelData> levels, int index, int? editing, int[]? k
     void CheckExit(World w, Frame f)
     {
         var engine = f.Engine;
+        leaveAsk = MathF.Max(0, leaveAsk - f.Dt);
         if (engine.Actions.PressedByAnyone("back"))
         {
-            Leave(engine);
-            return;
+            // B sits right next to A on a pad, so the first press only asks (but testing from the editor leaves at once).
+            if (editing is not null || leaveAsk > 0)
+            {
+                Leave(engine);
+                return;
+            }
+            leaveAsk = LeaveSeconds;
         }
         if (wiped >= 0)
         {
@@ -1089,6 +1097,14 @@ sealed class PlayScene(List<LevelData> levels, int index, int? editing, int[]? k
             var size = r.MeasureText(banner, 56);
             r.DrawText(banner, new((screen.X - size.X) / 2 + 3, 243), Color.Black, 56);
             r.DrawText(banner, new((screen.X - size.X) / 2, 240), cleared >= 0 ? Art.ExitColor : Color.Gold, 56);
+        }
+        if (leaveAsk > 0)
+        {
+            var ask = "Press {back} again to leave the level";
+            var size = Icons.MeasureText(engine, ask, 30);
+            var at = new Vector2((screen.X - size.X) / 2, 340);
+            r.FillRect(new RectF(at.X - 20, at.Y - 14, size.X + 40, size.Y + 28), Color.Hex("#0c1018"));
+            Icons.DrawText(w, r, ask, at, Color.White, 30);
         }
     }
 }

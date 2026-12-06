@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>barrage</AssemblyName>
+    <RootNamespace>Barrage</RootNamespace>
+    <!-- Shown in the engine's discover list. -->
+    <AssemblyTitle>BARRAGE</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <Authors>Brunjes Labs</Authors>
+    <Description>Turn-based tank artillery for 2-8 players</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The host provides the engine at runtime, so don't copy it. -->
+    <ProjectReference Include="..\..\motorwerk\motorwerk.csproj" Private="false" />
+  </ItemGroup>
+  <!-- Packs README.md, config.json and assets/ into barrage.zip beside barrage.dll after each build. -->
+  <Import Project="..\..\motorwerk\build\Motorwerk.Game.targets" />
+</Project>
