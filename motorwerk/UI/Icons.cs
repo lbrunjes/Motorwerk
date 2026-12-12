@@ -4,8 +4,8 @@ namespace Motorwerk;
 
 /// <summary>
 /// Shows the controller button bound to an action, e.g. <c>new Icon("jump")</c>; needs a <see cref="Transform"/>
-/// for its top-left corner. It follows rebinding. An action with no controller binding shows its first
-/// binding's name (e.g. "Space") instead.
+/// for its top-left corner. It follows rebinding. While that player has no controller plugged in, or the action
+/// has no controller binding, it shows the key's name in brackets (e.g. "[Space]") instead.
 /// </summary>
 public record Icon(string Action, int Player = 0, float Size = 32, int Layer = 0);
 
@@ -24,7 +24,8 @@ sealed class IconSource
 /// <item>"{Pad.South}", "{Pad.LeftShoulder}", "{Pad.LeftX+}", "{Pad.RightTrigger+}" show that button, as bindings are written;</item>
 /// <item>"{Pad.DPad}", "{Pad.LStick}" and "{Pad.RStick}" show the whole D-pad or stick (for "move").</item>
 /// </list>
-/// An action with no controller binding shows its first binding's name; anything else in braces is drawn as written.
+/// An action shows its key's name in brackets ("[Space]") while no controller is plugged in, or when it has no
+/// controller binding; anything else in braces is drawn as written.
 /// </summary>
 public static class Icons
 {
@@ -86,15 +87,15 @@ public static class Icons
         }
         foreach (var (_, t, icon) in w.Query<Transform, Icon>().OrderBy(x => x.B.Layer))
         {
-            var bindings = engine.Actions.BindingsFor(icon.Action, icon.Player);
             var size = icon.Size * t.Scale;
-            if (bindings.Select(FrameOf).FirstOrDefault(f => f is not null) is { } frame)
+            var (frame, name) = Shown(engine, icon.Action, icon.Player);
+            if (frame is { } f)
             {
-                DrawFrame(engine, r, frame, new RectF(t.Position, new(size, size)));
+                DrawFrame(engine, r, f, new RectF(t.Position, new(size, size)));
             }
-            else if (bindings.Count > 0)
+            else if (name is not null)
             {
-                r.DrawText(bindings[0].Label, t.Position, Color.White, size * 0.6f);
+                r.DrawText(name, t.Position, Color.White, size * 0.6f);
             }
         }
     }
@@ -175,11 +176,22 @@ public static class Icons
                 return (null, null);
             }
         }
-        if (!engine.Actions.Names.Contains(token))
+        return engine.Actions.Names.Contains(token) ? Shown(engine, token, 0) : (null, null);
+    }
+
+    /// <summary>
+    /// How an action is shown to a player: its controller icon while their pad is plugged in, otherwise the name of
+    /// its key (or mouse button) in brackets, so players on a keyboard see what to press.
+    /// </summary>
+    static (int? Frame, string? Name) Shown(Engine engine, string action, int player)
+    {
+        var bindings = engine.Actions.BindingsFor(action, player);
+        var padIn = player is >= 0 and < InputState.MaxPads && engine.Input.Pads[player].Connected;
+        if (padIn && bindings.Select(FrameOf).FirstOrDefault(f => f is not null) is { } frame)
         {
-            return (null, null);
+            return (frame, null);
         }
-        var bindings = engine.Actions.BindingsFor(token, 0);
-        return (bindings.Select(FrameOf).FirstOrDefault(f => f is not null), bindings.Count > 0 ? bindings[0].Label : null);
+        var shown = bindings.FirstOrDefault(b => b.IsKeyboard) ?? bindings.FirstOrDefault();
+        return (null, shown is null ? null : $"[{shown.Label}]");
     }
 }

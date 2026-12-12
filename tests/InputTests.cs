@@ -19,6 +19,30 @@ public class InputTests
     }
 
     [Test]
+    public void PunctuationAndEditingKeysCanBeBound()
+    {
+        var input = new InputState();
+        var actions = new ActionMap(input);
+        actions.Bind("rename", "Period", "Key.Slash", "Delete", "PageUp", "LeftBracket");
+
+        input.Keys[(int)Key.Period] = true;
+        Assert.That(actions.Held("rename"));
+        Assert.That((int)Key.Slash, Is.EqualTo(56), "values are SDL scancodes");
+        Assert.That((int)Key.Delete, Is.EqualTo(76));
+        Assert.That(actions.BindingsFor("rename", 0).Select(b => b.Label), Is.EqualTo(new[] { "Period", "Slash", "Delete", "PageUp", "LeftBracket" }));
+    }
+
+    [Test]
+    public void TheMouseWheelCountsForOneFrame()
+    {
+        var input = new InputState();
+        input.MouseWheel = 2;
+        Assert.That(input.MouseWheel, Is.EqualTo(2));
+        input.BeginFrame();
+        Assert.That(input.MouseWheel, Is.Zero);
+    }
+
+    [Test]
     public void MoveCombinesKeyboardForPlayerOneAndPads()
     {
         var input = new InputState();

@@ -88,4 +88,30 @@ public class StorageTests
         Assert.That(saves.Exists("slot1"), Is.False);
         Assert.Throws<ArgumentException>(() => saves.Save("../evil", 1));
     }
+
+    [Test]
+    public void SlotsCanBeFilesWrittenByOtherTools()
+    {
+        using var dir = new TempDir();
+        var saves = new SaveStore(dir.File("saves"));
+        Directory.CreateDirectory(dir.File("saves"));
+        File.WriteAllText(dir.File("saves/copied-in.json"), """{ "level": 7, "items": ["lamp"] }""");
+        File.WriteAllText(dir.File("saves/My Level (2).json"), "{}");
+
+        Assert.That(saves.Slots(), Is.EqualTo(new[] { "copied-in" }), "names that can't be slots are left out");
+        var loaded = saves.Load<Progress>("copied-in")!;
+        Assert.That(loaded.Level, Is.EqualTo(7));
+        Assert.That(loaded.Items, Is.EqualTo(new[] { "lamp" }));
+    }
+
+    [Test]
+    public void SavingReplacesTheSlotInOneStep()
+    {
+        using var dir = new TempDir();
+        var saves = new SaveStore(dir.File("saves"));
+        saves.Save("slot1", new Progress(1, []));
+        saves.Save("slot1", new Progress(2, ["sword"]));
+        Assert.That(saves.Load<Progress>("slot1")!.Level, Is.EqualTo(2));
+        Assert.That(Directory.GetFiles(dir.File("saves")).Select(Path.GetFileName), Is.EqualTo(new[] { "slot1.json" }), "no temp file left behind");
+    }
 }

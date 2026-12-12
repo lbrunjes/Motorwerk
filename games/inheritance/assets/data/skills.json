@@ -1,0 +1,27 @@
+{
+  // Skills: the stat they rest on (a skill starts at half of it) and whether it needs training to use at all.
+  "skills": [
+    { "id": "guns_pistol",  "name": "Pistols",          "stat": "reflex" },
+    { "id": "guns_smg",     "name": "SMGs",             "stat": "reflex" },
+    { "id": "guns_rifle",   "name": "Long Guns",        "stat": "reflex" },
+    { "id": "beam",         "name": "Beam Weapons",     "stat": "reflex" },
+    { "id": "knife",        "name": "Knives",           "stat": "reflex" },
+    { "id": "sword",        "name": "Blades & Batons",  "stat": "reflex" },
+    { "id": "brawling",     "name": "Brawling",         "stat": "body" },
+    { "id": "stealth",      "name": "Stealth",          "stat": "reflex" },
+    { "id": "acrobatics",   "name": "Acrobatics",       "stat": "reflex", "trained": true },
+    { "id": "drones",       "name": "Drone Piloting",   "stat": "reflex" },
+    { "id": "hacking",      "name": "Hacking",          "stat": "mind" },
+    { "id": "electronics",  "name": "Electronics",      "stat": "mind" },
+    { "id": "first_aid",    "name": "First Aid",        "stat": "mind" },
+    { "id": "lockpicking",  "name": "Lockpicking",      "stat": "mind" },
+    { "id": "fast_talk",    "name": "Fast-Talk",        "stat": "nerve" },
+    { "id": "diplomacy",    "name": "Diplomacy",        "stat": "nerve" },
+    { "id": "intimidation", "name": "Intimidation",     "stat": "nerve" },
+    { "id": "streetwise",   "name": "Streetwise",       "stat": "mind" },
+    { "id": "merchant",     "name": "Haggling",         "stat": "mind" },
+    { "id": "savoir_faire", "name": "Etiquette",        "stat": "mind" },
+    { "id": "tactics",      "name": "Tactics",          "stat": "mind" },
+    { "id": "observation",  "name": "Observation",      "stat": "mind" }
+  ]
+}

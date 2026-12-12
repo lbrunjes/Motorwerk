@@ -1,0 +1,36 @@
+{
+  // Grammar rules for the seeded text generator: "#rule#" picks one option; ".cap" capitalises, ".a" adds a/an.
+  "rules": {
+    "first": ["Ash", "Kenji", "Mira", "Dax", "Yuki", "Rook", "Sable", "Teo", "Juno", "Vex", "Ines", "Oko", "Lark", "Bao", "Cass", "Nadia", "Ravi", "Zeph", "Hana", "Ilya", "Maren", "Tomas", "Wren", "Ezra", "Lin", "Odile", "Pax", "Quill", "Saoirse", "Tariq", "Uma", "Vesna", "Kofi", "Rhea", "Soren", "Ayo"],
+    "last": ["Kade", "Okafor", "Vance", "Moreau", "Tanaka", "Reyes", "Volkov", "Achebe", "Lindqvist", "Sato", "Navarro", "Brandt", "Chen", "Duarte", "Ferro", "Halloran", "Ishikawa", "Jovanovic", "Kowal", "Mbeki", "Nakamura", "Oyelaran", "Petrov", "Quan", "Rasmussen", "Silva", "Thorne", "Ueda", "Varga", "Wexler"],
+    "handle": ["Glitch", "Static", "Mother", "Saint", "Wire", "Ghost", "Tinman", "Rust", "Halo", "Copper", "Zero", "Lantern", "Moth", "Patch", "Needle", "Ratchet"],
+    "corp_head": ["Ares", "Helix", "Nadir", "Orbis", "Kestrel", "Vanta", "Solace", "Meridian", "Tessera", "Obsidian", "Lumen", "Cyrene", "Halcyon", "Praxis", "Aurum"],
+    "corp_tail": ["Dynamics", "Biotech", "Systems", "Holdings", "Logistics", "Industries", "Group", "Arcology", "Defense", "Networks"],
+    "gang_name": ["the #gang_adj# #gang_noun#", "#gang_noun# of #district#"],
+    "gang_adj": ["Rust", "Neon", "Hollow", "Saint", "Black", "Chrome", "Bitter", "Drowned", "Paper"],
+    "gang_noun": ["Jackals", "Saints", "Choir", "Wardens", "Kings", "Moths", "Widows", "Dogs", "Mob"],
+    "district": ["Lowtown", "the Sprawl", "Gutterside", "Old Harbor", "the Stacks", "Ninth Ward", "Kowloon Deep", "the Drift"],
+    "sector": ["arms", "biotech", "logistics", "media", "finance", "security", "pharma", "orbital"],
+    "shop_kind": ["noodle bar", "pawn shop", "chop clinic", "gun store", "electronics stall", "bodega", "pharmacy", "tattoo parlour"],
+    "shop_name": ["#first#'s #shop_word#", "The #gang_adj# #shop_word#", "#corp_head# Discount", "Lucky #shop_word#", "#handle#'s Place"],
+    "shop_word": ["Bowl", "Counter", "Pawn", "Stall", "Corner", "Den", "Mart", "Window"],
+    "occupation": ["shopkeeper", "fixer", "street doc", "bartender", "courier", "security guard", "netrunner", "fence", "mechanic", "journalist", "cop", "preacher", "dealer", "cook"],
+    "mood": ["tired", "wary", "cheerful", "bitter", "nervous", "bored", "curious", "cold"],
+
+    "origin_item": ["It was made by #maker# in a #place_adj# workshop in #district#.", "Stamped with a #corp# serial number, the kind that should have been scrubbed.", "It once belonged to #someone#, who sold it to pay a debt.", "Someone has scratched the initials #initials# into it.", "It turned up after a raid on #district#, still in its corporate wrapping."],
+    "origin_place": ["Before the towers went up this was #place_past#.", "#corp# owned the block until a scandal sold it off.", "The locals say #someone# died here and never left.", "Everyone knows it is a dead drop for #gang#.", "It floods every monsoon; nobody fixes it because nobody owns it."],
+    "origin_person": ["Grew up in #district#, ran with #gang# for a while.", "Used to work for #corp# until the layoffs.", "Owes money to #someone#, and it shows.", "Lost a sibling in the #corp# riots.", "Keeps a secret about #corp# that could get them killed.", "Came here from the orbital farms with nothing but a name."],
+    "place_adj": ["cramped", "flooded", "back-alley", "smoke-filled", "illegal", "licensed"],
+    "place_past": ["a seminary", "a car park", "a flood shelter", "a data centre", "a noodle factory", "a police precinct"],
+    "maker": ["an old armourer called #first#", "a #corp# subsidiary", "a printer cartel", "a blind gunsmith"],
+
+    "greet_friendly": ["Hey. You look like you've had a night.", "Welcome, welcome. What can I do for you?", "Oh, it's you. Good to see you.", "Come in out of the rain."],
+    "greet_neutral": ["What do you want?", "Yeah?", "Make it quick.", "You buying or browsing?"],
+    "greet_hostile": ["You've got some nerve showing your face here.", "Walk away while you still can.", "I know who you are. Get out.", "Not you again."],
+    "rumour": ["They say #corp# has been buying up #district#.", "#gang# are hiring muscle. Good pay, short lives.", "Somebody saw #corp# drones over the harbour last night.", "The cops stopped coming down here after the #corp# thing.", "There's a door behind #place# that nobody uses. Nobody sane."],
+    "refuse": ["I don't know anything about that.", "Ask someone else.", "That's not something I talk about.", "Not for free."],
+    "thanks": ["I won't forget this.", "You're alright, you know that?", "Owe you one."],
+    "threatened": ["Okay! Okay. Easy.", "You'll regret that.", "I don't want any trouble."],
+    "insulted": ["Get out of my sight.", "Say that again, I dare you.", "Charming. Really."]
+  }
+}

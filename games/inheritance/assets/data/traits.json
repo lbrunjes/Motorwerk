@@ -1,0 +1,40 @@
+{
+  // Perks (positive cost) and flaws (negative cost). "cost" and "mods" are per level.
+  // "mods" adjust stats, derived values or skills by id (see rules.json).
+  // "hook" names a special rule written in C# (Rules/Hooks.cs) for what mods can't express.
+  // Some traits are read by name elsewhere (wealth, ally_drone, contacts, enemy, danger_sense, ...).
+  // "sink" nudges the director's entropy sinks when the trait is taken at character creation.
+  "traits": [
+    { "id": "wealth",           "name": "Wealth",              "cost": 4,  "max": 4, "desc": "What survived of the family accounts: more starting money per level." },
+    { "id": "status",           "name": "Status",              "cost": 2,  "max": 3, "desc": "Corporate standing; better prices and manners from the upper city.", "sink": "charm" },
+    { "id": "combat_reflexes",  "name": "Combat Reflexes",     "cost": 6,  "max": 1, "desc": "+10% Dodge, +5 initiative.", "mods": { "dodge": 10, "initiative": 5 }, "sink": "violence" },
+    { "id": "pain_editor",      "name": "Pain Editor",         "cost": 4,  "max": 1, "desc": "+30% Grit: big wounds rarely stagger you.", "mods": { "grit": 30 } },
+    { "id": "hard_to_kill",     "name": "Hard to Kill",        "cost": 4,  "max": 1, "desc": "When a wound would drop you, a Grit check keeps you standing on 1 HP.", "hook": "last_stand" },
+    { "id": "tough",            "name": "Tough",               "cost": 2,  "max": 3, "desc": "+2 hit points per level.", "mods": { "hp": 2 } },
+    { "id": "charisma",         "name": "Charisma",            "cost": 2,  "max": 3, "desc": "+5% to Diplomacy and Fast-Talk per level; better reactions.", "mods": { "diplomacy": 5, "fast_talk": 5 }, "sink": "charm" },
+    { "id": "voice",            "name": "Voice",               "cost": 4,  "max": 1, "desc": "+15% to Diplomacy, Fast-Talk and Intimidation.", "mods": { "diplomacy": 15, "fast_talk": 15, "intimidation": 15 }, "sink": "charm" },
+    { "id": "luck",             "name": "Luck",                "cost": 6,  "max": 1, "desc": "Fumbles are rerolled.", "hook": "reroll_fumbles" },
+    { "id": "danger_sense",     "name": "Danger Sense",        "cost": 6,  "max": 1, "desc": "Ambushes auto-pause the game a beat early." },
+    { "id": "ally_drone",       "name": "Ally (Drone)",        "cost": 2,  "max": 2, "desc": "Two family drones survive the crash; one more per level.", "sink": "tech" },
+    { "id": "contacts",         "name": "Contacts",            "cost": 2,  "max": 3, "desc": "Old family contacts: the director offers leads sooner.", "sink": "charm" },
+    { "id": "cyber_arm",        "name": "Cyberarm",            "cost": 4,  "max": 1, "desc": "Chrome arm: +2 melee damage, +10 lb carry, +10% Brawling.", "mods": { "might": 2, "carry": 10, "brawling": 10 }, "sink": "tech" },
+    { "id": "dermal",           "name": "Dermal Plating",      "cost": 2,  "max": 3, "desc": "Armor 1 per level everywhere.", "mods": { "armor": 1 }, "sink": "tech" },
+    { "id": "reflex_wires",     "name": "Wired Reflexes",      "cost": 8,  "max": 1, "desc": "+10% Dodge, +20 initiative, +1 Move.", "mods": { "dodge": 10, "initiative": 20, "move": 1 }, "sink": "tech" },
+    { "id": "smartlink",        "name": "Smartlink",           "cost": 2,  "max": 1, "desc": "+10% with every gun and beam weapon.", "mods": { "guns_pistol": 10, "guns_smg": 10, "guns_rifle": 10, "beam": 10 }, "sink": "violence" },
+    { "id": "neural_jack",      "name": "Neural Jack",         "cost": 4,  "max": 1, "desc": "+20% Hacking.", "mods": { "hacking": 20 }, "sink": "tech" },
+    { "id": "cyber_eyes",       "name": "Cybereyes",           "cost": 2,  "max": 1, "desc": "Night vision and +20% Observation.", "mods": { "observation": 20 }, "sink": "tech" },
+
+    { "id": "vow_revenge",      "name": "Vow (Revenge)",       "cost": 0,  "max": 1, "desc": "You will see them fall. Every heir takes this.", "required": true },
+    { "id": "bad_temper",       "name": "Bad Temper",          "cost": -4, "max": 1, "desc": "Insults may start fights. -10% Diplomacy.", "mods": { "diplomacy": -10 }, "sink": "violence" },
+    { "id": "bloodlust",        "name": "Bloodlust",           "cost": -4, "max": 1, "desc": "You don't take prisoners.", "sink": "violence" },
+    { "id": "code_of_honor",    "name": "Code of Honor",       "cost": -4, "max": 1, "desc": "You keep your word, even to scum.", "sink": "mercy" },
+    { "id": "overconfidence",   "name": "Overconfidence",      "cost": -2, "max": 1, "desc": "-10% Haggling; enemies underestimate you.", "mods": { "merchant": -10 } },
+    { "id": "greed",            "name": "Greed",               "cost": -6, "max": 1, "desc": "Money talks louder than sense.", "sink": "greed" },
+    { "id": "impulsive",        "name": "Impulsiveness",       "cost": -4, "max": 1, "desc": "You act first: +10 initiative, -10% Tactics.", "mods": { "initiative": 10, "tactics": -10 }, "sink": "violence" },
+    { "id": "callous",          "name": "Callous",             "cost": -2, "max": 1, "desc": "Worse reactions from the street.", "sink": "greed" },
+    { "id": "sense_of_duty",    "name": "Sense of Duty (Drones)", "cost": -2, "max": 1, "desc": "Your drones are family.", "sink": "loyalty" },
+    { "id": "enemy",            "name": "Enemy (Hunted)",      "cost": -8, "max": 1, "desc": "Kill squads appear more often.", "sink": "exposure" },
+    { "id": "stigma",           "name": "Social Stigma (Fallen Heir)", "cost": -4, "max": 1, "desc": "Much worse reactions from corporate people." },
+    { "id": "addiction",        "name": "Addiction (Stims)",   "cost": -4, "max": 1, "desc": "Stims heal more, but you need them." }
+  ]
+}

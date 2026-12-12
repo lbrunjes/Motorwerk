@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 
 namespace Motorwerk;
 
@@ -67,6 +68,37 @@ public sealed class Assets : IDisposable
     public Sound Sound(string path) => Cached(path, () => audio.Load(Load(path, "defaults/missing.wav"), path));
 
     public string Text(string path) => Encoding.UTF8.GetString(Load(path, "defaults/missing.txt"));
+
+    static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        IncludeFields = true,
+    };
+
+    /// <summary>
+    /// A JSON file read into a record or class: game data tables, a prebaked level or world.
+    /// Names match case-insensitively and comments are allowed. Returns null (with a warning) if the file is
+    /// missing or isn't valid JSON for T.
+    /// </summary>
+    public T? Json<T>(string path)
+    {
+        if (Find(path) is not { } bytes)
+        {
+            Log.Warn($"Asset not found: {path}");
+            return default;
+        }
+        try
+        {
+            return JsonSerializer.Deserialize<T>(bytes, JsonOptions);
+        }
+        catch (JsonException e)
+        {
+            Log.Warn($"Couldn't read {path} as {typeof(T).Name}: {e.Message}");
+            return default;
+        }
+    }
 
     /// <summary>A sprite sheet cut into equal cells, read left-to-right, top-to-bottom.</summary>
     public SpriteSheet Sheet(string image, int cellWidth, int cellHeight, params Animation[] animations) =>

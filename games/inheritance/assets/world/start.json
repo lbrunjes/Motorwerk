@@ -1,0 +1,2664 @@
+{
+  "Version": 2,
+  "SavedAt": "0001-01-01T00:00:00",
+  "NextId": 151,
+  "Games": [
+    {
+      "Id": 1,
+      "WorldSeed": 0,
+      "Clock": 0,
+      "PlayerId": 0,
+      "PlaceId": 24,
+      "Phase": "template",
+      "Ending": "",
+      "ParentCorpId": 9,
+      "AttackerCorpId": 12,
+      "StartPlaceId": 24
+    }
+  ],
+  "Things": [
+    {
+      "Id": 9,
+      "Kind": "faction",
+      "Name": "Aurum Holdings",
+      "Seed": -3340533995167167437,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 10,
+      "Kind": "person",
+      "Name": "Quill Jovanovic",
+      "Seed": -4400856077492781297,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 12,
+      "Kind": "faction",
+      "Name": "Vanta Dynamics",
+      "Seed": 3262641026341845565,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 3,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 13,
+      "Kind": "person",
+      "Name": "Ilya Silva",
+      "Seed": -843646558706705354,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 3,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 15,
+      "Kind": "faction",
+      "Name": "Helix Biotech",
+      "Seed": 2504283180907713711,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 16,
+      "Kind": "person",
+      "Name": "Pax Navarro",
+      "Seed": -6737046154215946318,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 18,
+      "Kind": "faction",
+      "Name": "The Rust Jackals",
+      "Seed": 7589285481888319453,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 19,
+      "Kind": "person",
+      "Name": "Uma \u0027Saint\u0027 Ueda",
+      "Seed": 1403543607495059789,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 21,
+      "Kind": "faction",
+      "Name": "Civic Security",
+      "Seed": -5076402883505865004,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 22,
+      "Kind": "person",
+      "Name": "Pax Ishikawa",
+      "Seed": 3099672956162152936,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 24,
+      "Kind": "place",
+      "Name": "Crash Site",
+      "Seed": -1011008337815119697,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 33,
+      "Kind": "place",
+      "Name": "Ninth Ward Market",
+      "Seed": 122578565,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 50,
+      "Kind": "place",
+      "Name": "Aurum Tower Ruins",
+      "Seed": -6412812779221278560,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 60,
+      "Kind": "person",
+      "Name": "Nadia Nakamura",
+      "Seed": -1351527620863842405,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 61,
+      "Kind": "person",
+      "Name": "Ravi Tanaka",
+      "Seed": -452080064856349749,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 62,
+      "Kind": "item",
+      "Name": "Scrap Chrome",
+      "Seed": 43105295,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 63,
+      "Kind": "person",
+      "Name": "Cass Oyelaran",
+      "Seed": -4697618119066171755,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 64,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 2516494420,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 65,
+      "Kind": "item",
+      "Name": "Neon Idol",
+      "Seed": 3155702401,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 66,
+      "Kind": "place",
+      "Name": "The Drowned Mart",
+      "Seed": 4193656096,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 90,
+      "Kind": "person",
+      "Name": "Nadia Vance",
+      "Seed": -4165958208239141777,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 91,
+      "Kind": "item",
+      "Name": "Riot Shotgun",
+      "Seed": 73441732,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 92,
+      "Kind": "item",
+      "Name": "Faded Photo",
+      "Seed": 98777626,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 93,
+      "Kind": "item",
+      "Name": "Scrap Chrome",
+      "Seed": 2110874077,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 95,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 931576671,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 96,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 1779154180,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 97,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 1582971924,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 98,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 2196465649,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 99,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 2466940499,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 100,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 3386725149,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 101,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 847572586,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 102,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 458315264,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 103,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 452688336,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 104,
+      "Kind": "person",
+      "Name": "Ayo Jovanovic",
+      "Seed": -938049806295156349,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 105,
+      "Kind": "person",
+      "Name": "Sable Mbeki",
+      "Seed": 6198061327718962080,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 106,
+      "Kind": "person",
+      "Name": "Saoirse Reyes",
+      "Seed": 3135900611634600260,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 107,
+      "Kind": "item",
+      "Name": "Riot Shotgun",
+      "Seed": 3759212594,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 108,
+      "Kind": "item",
+      "Name": "Armored Jacket",
+      "Seed": 3762454245,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 109,
+      "Kind": "item",
+      "Name": "Credstick",
+      "Seed": 3982538658,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 110,
+      "Kind": "item",
+      "Name": "Neon Idol",
+      "Seed": 2308355892,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 114,
+      "Kind": "person",
+      "Name": "Mother",
+      "Seed": -4936496323034247689,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 2,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 115,
+      "Kind": "item",
+      "Name": "Heavy Pistol",
+      "Seed": 4158292534,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 116,
+      "Kind": "place",
+      "Name": "Odile\u0027s Bowl",
+      "Seed": 3338775141,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": true,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 131,
+      "Kind": "person",
+      "Name": "Odile Achebe",
+      "Seed": -3641436822729386608,
+      "Detail": 1,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 132,
+      "Kind": "item",
+      "Name": "Holdout Pistol",
+      "Seed": 3652115381,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 134,
+      "Kind": "item",
+      "Name": "Scrap Chrome",
+      "Seed": 122451664,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 135,
+      "Kind": "item",
+      "Name": "Faded Photo",
+      "Seed": 1829076203,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 136,
+      "Kind": "item",
+      "Name": "Neon Idol",
+      "Seed": 4055645392,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 137,
+      "Kind": "item",
+      "Name": "Combat Knife",
+      "Seed": 685168085,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 138,
+      "Kind": "item",
+      "Name": "Faded Photo",
+      "Seed": 3973029686,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 139,
+      "Kind": "item",
+      "Name": "Electronic Lockpicks",
+      "Seed": 750944203,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 140,
+      "Kind": "item",
+      "Name": "Neon Idol",
+      "Seed": 2719327808,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 141,
+      "Kind": "item",
+      "Name": "Brass Knuckles",
+      "Seed": 2550600252,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 142,
+      "Kind": "item",
+      "Name": "Synth Noodles",
+      "Seed": 2118632746,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    },
+    {
+      "Id": 143,
+      "Kind": "item",
+      "Name": "Katana",
+      "Seed": 885684802,
+      "Detail": 0,
+      "Interest": 0,
+      "Importance": 0,
+      "Known": false,
+      "CreatedAt": 0
+    }
+  ],
+  "Places": [
+    {
+      "Id": 24,
+      "Template": "ruin",
+      "Biome": "ruin",
+      "Width": 28,
+      "Height": 16,
+      "Tiles": "#######D#####################..........,,,,,...........##.........,,,,,,,..........##..#.....,,,,,,,,,.....##..##..#......D,,,,,,..........##..........................##.....##...................##.....##..........#........##..................#.......##..........................##...~~~....................##...~~~~...........##......##..........................##..........................##..........................#############################",
+      "ParentId": null,
+      "District": "Ninth Ward",
+      "Visited": false,
+      "Wear": 0.9
+    },
+    {
+      "Id": 33,
+      "Template": "street",
+      "Biome": "street",
+      "Width": 36,
+      "Height": 14,
+      "Tiles": "##########################################################################D###W##W##W####W##D#W##W####D######..................................##..................................##..................................##,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,##..................................##..................................##..................................##..................................##DW###D##W##W###DW####W#DW##D#W#########################################",
+      "ParentId": null,
+      "District": "Ninth Ward",
+      "Visited": false,
+      "Wear": 0.45283675
+    },
+    {
+      "Id": 50,
+      "Template": "ruin",
+      "Biome": "ruin",
+      "Width": 24,
+      "Height": 13,
+      "Tiles": "#########################W##W##W##W##W##W##W##D##......,,,,,,,,........##..#...,,,,,,,,...#....##......,,,,,,,,........##......,,..,,,,....##..##..##..,,,,,,,,........##......,,,,,,,,........##......,,,,,,,,..#.....##..........,,,.........##......................##......................#########################",
+      "ParentId": null,
+      "District": "Ninth Ward",
+      "Visited": false,
+      "Wear": 1
+    },
+    {
+      "Id": 66,
+      "Template": "bar",
+      "Biome": "bar",
+      "Width": 17,
+      "Height": 10,
+      "Tiles": "######D###########...............##...............##...............##.....,,,,,.....##.....,,,,,.....##.....,,,,,.....##...............##...............###W##W##D##W##W##",
+      "ParentId": 33,
+      "District": "Ninth Ward",
+      "Visited": false,
+      "Wear": 0.41154784
+    },
+    {
+      "Id": 116,
+      "Template": "shop",
+      "Biome": "shop",
+      "Width": 12,
+      "Height": 10,
+      "Tiles": "##D##########..........##..........##..........##..........##..........##..........##..........##..........###W##WD#W###",
+      "ParentId": 33,
+      "District": "Ninth Ward",
+      "Visited": false,
+      "Wear": 0.28038
+    }
+  ],
+  "Exits": [
+    {
+      "Id": 32,
+      "FromId": 24,
+      "ToId": null,
+      "X": 10,
+      "Y": 4,
+      "Kind": "grate",
+      "Label": "Sewer Grate",
+      "Template": "sewer",
+      "ToX": 0,
+      "ToY": 0,
+      "Locked": false
+    },
+    {
+      "Id": 34,
+      "FromId": 33,
+      "ToId": 116,
+      "X": 6,
+      "Y": 12,
+      "Kind": "door",
+      "Label": "Odile\u0027s Bowl",
+      "Template": "shop",
+      "ToX": 6,
+      "ToY": 8,
+      "Locked": false
+    },
+    {
+      "Id": 35,
+      "FromId": 33,
+      "ToId": null,
+      "X": 1,
+      "Y": 12,
+      "Kind": "door",
+      "Label": "Lucky Bowl",
+      "Template": "shop",
+      "ToX": 0,
+      "ToY": 0,
+      "Locked": false
+    },
+    {
+      "Id": 36,
+      "FromId": 33,
+      "ToId": 66,
+      "X": 20,
+      "Y": 2,
+      "Kind": "door",
+      "Label": "The Drowned Mart",
+      "Template": "bar",
+      "ToX": 8,
+      "ToY": 8,
+      "Locked": false
+    },
+    {
+      "Id": 37,
+      "FromId": 33,
+      "ToId": null,
+      "X": 16,
+      "Y": 12,
+      "Kind": "gate",
+      "Label": "Alley",
+      "Template": "alley",
+      "ToX": 0,
+      "ToY": 0,
+      "Locked": false
+    },
+    {
+      "Id": 38,
+      "FromId": 33,
+      "ToId": null,
+      "X": 24,
+      "Y": 12,
+      "Kind": "street",
+      "Label": "Ninth Ward",
+      "Template": "street",
+      "ToX": 0,
+      "ToY": 0,
+      "Locked": false
+    },
+    {
+      "Id": 47,
+      "FromId": 33,
+      "ToId": null,
+      "X": 30,
+      "Y": 2,
+      "Kind": "street",
+      "Label": "Uptown Transit",
+      "Template": "plaza",
+      "ToX": 0,
+      "ToY": 0,
+      "Locked": false
+    },
+    {
+      "Id": 48,
+      "FromId": 24,
+      "ToId": 33,
+      "X": 7,
+      "Y": 0,
+      "Kind": "street",
+      "Label": "Ninth Ward Market",
+      "Template": "street",
+      "ToX": 28,
+      "ToY": 11,
+      "Locked": false
+    },
+    {
+      "Id": 49,
+      "FromId": 33,
+      "ToId": 24,
+      "X": 28,
+      "Y": 12,
+      "Kind": "street",
+      "Label": "Crash Site",
+      "Template": "ruin",
+      "ToX": 7,
+      "ToY": 1,
+      "Locked": false
+    },
+    {
+      "Id": 51,
+      "FromId": 33,
+      "ToId": 50,
+      "X": 2,
+      "Y": 2,
+      "Kind": "gate",
+      "Label": "Aurum Tower Ruins",
+      "Template": "ruin",
+      "ToX": 22,
+      "ToY": 2,
+      "Locked": false
+    },
+    {
+      "Id": 52,
+      "FromId": 50,
+      "ToId": 33,
+      "X": 22,
+      "Y": 1,
+      "Kind": "gate",
+      "Label": "Ninth Ward Market",
+      "Template": "street",
+      "ToX": 2,
+      "ToY": 3,
+      "Locked": false
+    },
+    {
+      "Id": 67,
+      "FromId": 66,
+      "ToId": null,
+      "X": 6,
+      "Y": 0,
+      "Kind": "stairs",
+      "Label": "Stairs Up",
+      "Template": "apartment",
+      "ToX": 0,
+      "ToY": 0,
+      "Locked": false
+    },
+    {
+      "Id": 68,
+      "FromId": 66,
+      "ToId": 33,
+      "X": 8,
+      "Y": 9,
+      "Kind": "door",
+      "Label": "Ninth Ward Market",
+      "Template": "street",
+      "ToX": 20,
+      "ToY": 3,
+      "Locked": false
+    },
+    {
+      "Id": 117,
+      "FromId": 116,
+      "ToId": null,
+      "X": 2,
+      "Y": 0,
+      "Kind": "backdoor",
+      "Label": "Back Door",
+      "Template": "alley",
+      "ToX": 0,
+      "ToY": 0,
+      "Locked": false
+    },
+    {
+      "Id": 118,
+      "FromId": 116,
+      "ToId": 33,
+      "X": 6,
+      "Y": 9,
+      "Kind": "door",
+      "Label": "Ninth Ward Market",
+      "Template": "street",
+      "ToX": 6,
+      "ToY": 11,
+      "Locked": false
+    }
+  ],
+  "Props": [
+    {
+      "Id": 25,
+      "PlaceId": 24,
+      "X": 13,
+      "Y": 5,
+      "Kind": "wreck",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 26,
+      "PlaceId": 24,
+      "X": 14,
+      "Y": 5,
+      "Kind": "fire",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 27,
+      "PlaceId": 24,
+      "X": 11,
+      "Y": 4,
+      "Kind": "debris",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 28,
+      "PlaceId": 24,
+      "X": 16,
+      "Y": 7,
+      "Kind": "debris",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 29,
+      "PlaceId": 24,
+      "X": 9,
+      "Y": 8,
+      "Kind": "fire",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 30,
+      "PlaceId": 24,
+      "X": 22,
+      "Y": 12,
+      "Kind": "barrel",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 31,
+      "PlaceId": 24,
+      "X": 3,
+      "Y": 13,
+      "Kind": "crate",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 39,
+      "PlaceId": 33,
+      "X": 14,
+      "Y": 7,
+      "Kind": "vending",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 40,
+      "PlaceId": 33,
+      "X": 24,
+      "Y": 7,
+      "Kind": "vending",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 41,
+      "PlaceId": 33,
+      "X": 13,
+      "Y": 2,
+      "Kind": "sign",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 42,
+      "PlaceId": 33,
+      "X": 10,
+      "Y": 2,
+      "Kind": "sign",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 43,
+      "PlaceId": 33,
+      "X": 27,
+      "Y": 2,
+      "Kind": "sign",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 44,
+      "PlaceId": 33,
+      "X": 26,
+      "Y": 8,
+      "Kind": "plant",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 45,
+      "PlaceId": 33,
+      "X": 30,
+      "Y": 8,
+      "Kind": "plant",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 46,
+      "PlaceId": 33,
+      "X": 7,
+      "Y": 5,
+      "Kind": "barrel",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 53,
+      "PlaceId": 50,
+      "X": 5,
+      "Y": 4,
+      "Kind": "debris",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 54,
+      "PlaceId": 50,
+      "X": 12,
+      "Y": 6,
+      "Kind": "fire",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 55,
+      "PlaceId": 50,
+      "X": 16,
+      "Y": 9,
+      "Kind": "debris",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 56,
+      "PlaceId": 50,
+      "X": 20,
+      "Y": 3,
+      "Kind": "safe",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 57,
+      "PlaceId": 50,
+      "X": 3,
+      "Y": 9,
+      "Kind": "crate",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 58,
+      "PlaceId": 50,
+      "X": 9,
+      "Y": 2,
+      "Kind": "terminal",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 59,
+      "PlaceId": 50,
+      "X": 14,
+      "Y": 10,
+      "Kind": "debris",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 69,
+      "PlaceId": 66,
+      "X": 2,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 70,
+      "PlaceId": 66,
+      "X": 3,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 71,
+      "PlaceId": 66,
+      "X": 4,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 72,
+      "PlaceId": 66,
+      "X": 5,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 73,
+      "PlaceId": 66,
+      "X": 6,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 74,
+      "PlaceId": 66,
+      "X": 7,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 75,
+      "PlaceId": 66,
+      "X": 8,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 76,
+      "PlaceId": 66,
+      "X": 9,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 77,
+      "PlaceId": 66,
+      "X": 10,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 78,
+      "PlaceId": 66,
+      "X": 11,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 79,
+      "PlaceId": 66,
+      "X": 12,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 80,
+      "PlaceId": 66,
+      "X": 2,
+      "Y": 7,
+      "Kind": "table",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 81,
+      "PlaceId": 66,
+      "X": 8,
+      "Y": 1,
+      "Kind": "table",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 82,
+      "PlaceId": 66,
+      "X": 9,
+      "Y": 4,
+      "Kind": "table",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 83,
+      "PlaceId": 66,
+      "X": 11,
+      "Y": 2,
+      "Kind": "chair",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 84,
+      "PlaceId": 66,
+      "X": 13,
+      "Y": 4,
+      "Kind": "chair",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 85,
+      "PlaceId": 66,
+      "X": 9,
+      "Y": 5,
+      "Kind": "chair",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 86,
+      "PlaceId": 66,
+      "X": 5,
+      "Y": 6,
+      "Kind": "chair",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 87,
+      "PlaceId": 66,
+      "X": 4,
+      "Y": 0,
+      "Kind": "sign",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 88,
+      "PlaceId": 66,
+      "X": 5,
+      "Y": 0,
+      "Kind": "sign",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 89,
+      "PlaceId": 66,
+      "X": 2,
+      "Y": 5,
+      "Kind": "plant",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 119,
+      "PlaceId": 116,
+      "X": 2,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 120,
+      "PlaceId": 116,
+      "X": 3,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 121,
+      "PlaceId": 116,
+      "X": 4,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 122,
+      "PlaceId": 116,
+      "X": 5,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 123,
+      "PlaceId": 116,
+      "X": 6,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 124,
+      "PlaceId": 116,
+      "X": 7,
+      "Y": 3,
+      "Kind": "counter",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 125,
+      "PlaceId": 116,
+      "X": 7,
+      "Y": 6,
+      "Kind": "shelf",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 126,
+      "PlaceId": 116,
+      "X": 1,
+      "Y": 7,
+      "Kind": "shelf",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 127,
+      "PlaceId": 116,
+      "X": 8,
+      "Y": 7,
+      "Kind": "shelf",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 128,
+      "PlaceId": 116,
+      "X": 10,
+      "Y": 3,
+      "Kind": "crate",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 129,
+      "PlaceId": 116,
+      "X": 9,
+      "Y": 4,
+      "Kind": "plant",
+      "ThingId": null,
+      "Searched": false
+    },
+    {
+      "Id": 130,
+      "PlaceId": 116,
+      "X": 10,
+      "Y": 0,
+      "Kind": "sign",
+      "ThingId": null,
+      "Searched": false
+    }
+  ],
+  "People": [
+    {
+      "Id": 10,
+      "PlaceId": null,
+      "X": 0,
+      "Y": 0,
+      "Occupation": "executive",
+      "Role": "npc",
+      "FactionId": 9,
+      "Look": "0.6.0.6.2.0.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 35
+          },
+          {
+            "Id": "reflex",
+            "Level": 35
+          },
+          {
+            "Id": "mind",
+            "Level": 50
+          },
+          {
+            "Id": "nerve",
+            "Level": 55
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "diplomacy",
+            "Level": 3
+          },
+          {
+            "Id": "savoir_faire",
+            "Level": 3
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 1
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 2000,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 13,
+      "PlaceId": null,
+      "X": 0,
+      "Y": 0,
+      "Occupation": "executive",
+      "Role": "npc",
+      "FactionId": 12,
+      "Look": "1.1.0.7.4.0.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 40
+          },
+          {
+            "Id": "reflex",
+            "Level": 45
+          },
+          {
+            "Id": "mind",
+            "Level": 55
+          },
+          {
+            "Id": "nerve",
+            "Level": 50
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "diplomacy",
+            "Level": 3
+          },
+          {
+            "Id": "savoir_faire",
+            "Level": 3
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 1
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 2000,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 16,
+      "PlaceId": null,
+      "X": 0,
+      "Y": 0,
+      "Occupation": "executive",
+      "Role": "npc",
+      "FactionId": 15,
+      "Look": "1.1.0.0.4.2.2",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 40
+          },
+          {
+            "Id": "reflex",
+            "Level": 35
+          },
+          {
+            "Id": "mind",
+            "Level": 50
+          },
+          {
+            "Id": "nerve",
+            "Level": 55
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "diplomacy",
+            "Level": 3
+          },
+          {
+            "Id": "savoir_faire",
+            "Level": 3
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 1
+          }
+        ],
+        "Traits": [
+          {
+            "Id": "code_of_honor",
+            "Level": 1
+          }
+        ]
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 2000,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 19,
+      "PlaceId": null,
+      "X": 0,
+      "Y": 0,
+      "Occupation": "ganger",
+      "Role": "npc",
+      "FactionId": 18,
+      "Look": "4.5.3.7.1.5.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 40
+          },
+          {
+            "Id": "reflex",
+            "Level": 50
+          },
+          {
+            "Id": "mind",
+            "Level": 35
+          },
+          {
+            "Id": "nerve",
+            "Level": 45
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "knife",
+            "Level": 2
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 2
+          },
+          {
+            "Id": "brawling",
+            "Level": 2
+          },
+          {
+            "Id": "streetwise",
+            "Level": 2
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 40,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 22,
+      "PlaceId": null,
+      "X": 0,
+      "Y": 0,
+      "Occupation": "fixer",
+      "Role": "npc",
+      "FactionId": 21,
+      "Look": "4.6.0.6.3.4.2",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 40
+          },
+          {
+            "Id": "reflex",
+            "Level": 40
+          },
+          {
+            "Id": "mind",
+            "Level": 50
+          },
+          {
+            "Id": "nerve",
+            "Level": 55
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "streetwise",
+            "Level": 3
+          },
+          {
+            "Id": "diplomacy",
+            "Level": 2
+          },
+          {
+            "Id": "merchant",
+            "Level": 2
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 2
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 600,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 60,
+      "PlaceId": 33,
+      "X": 34.5,
+      "Y": 9.5,
+      "Occupation": "dealer",
+      "Role": "npc",
+      "FactionId": null,
+      "Look": "3.6.2.7.1.1.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 40
+          },
+          {
+            "Id": "reflex",
+            "Level": 35
+          },
+          {
+            "Id": "mind",
+            "Level": 35
+          },
+          {
+            "Id": "nerve",
+            "Level": 35
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "streetwise",
+            "Level": 1
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 30,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 61,
+      "PlaceId": 33,
+      "X": 31.5,
+      "Y": 7.5,
+      "Occupation": "preacher",
+      "Role": "npc",
+      "FactionId": null,
+      "Look": "3.6.0.4.0.5.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 35
+          },
+          {
+            "Id": "reflex",
+            "Level": 35
+          },
+          {
+            "Id": "mind",
+            "Level": 35
+          },
+          {
+            "Id": "nerve",
+            "Level": 40
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "streetwise",
+            "Level": 1
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 30,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 63,
+      "PlaceId": 33,
+      "X": 5.5,
+      "Y": 3.5,
+      "Occupation": "dealer",
+      "Role": "npc",
+      "FactionId": null,
+      "Look": "3.0.2.3.3.2.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 35
+          },
+          {
+            "Id": "reflex",
+            "Level": 45
+          },
+          {
+            "Id": "mind",
+            "Level": 40
+          },
+          {
+            "Id": "nerve",
+            "Level": 40
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "streetwise",
+            "Level": 1
+          }
+        ],
+        "Traits": [
+          {
+            "Id": "callous",
+            "Level": 1
+          }
+        ]
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 30,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 90,
+      "PlaceId": 66,
+      "X": 3.5,
+      "Y": 2.5,
+      "Occupation": "bartender",
+      "Role": "shopkeeper",
+      "FactionId": null,
+      "Look": "4.5.1.5.1.5.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 40
+          },
+          {
+            "Id": "reflex",
+            "Level": 45
+          },
+          {
+            "Id": "mind",
+            "Level": 35
+          },
+          {
+            "Id": "nerve",
+            "Level": 45
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "brawling",
+            "Level": 2
+          },
+          {
+            "Id": "streetwise",
+            "Level": 2
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 150,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 104,
+      "PlaceId": 66,
+      "X": 7.5,
+      "Y": 4.5,
+      "Occupation": "courier",
+      "Role": "npc",
+      "FactionId": null,
+      "Look": "4.0.2.3.3.0.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 45
+          },
+          {
+            "Id": "reflex",
+            "Level": 45
+          },
+          {
+            "Id": "mind",
+            "Level": 35
+          },
+          {
+            "Id": "nerve",
+            "Level": 40
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "streetwise",
+            "Level": 1
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 30,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 105,
+      "PlaceId": 66,
+      "X": 15.5,
+      "Y": 6.5,
+      "Occupation": "courier",
+      "Role": "npc",
+      "FactionId": null,
+      "Look": "2.2.2.7.0.0.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 35
+          },
+          {
+            "Id": "reflex",
+            "Level": 45
+          },
+          {
+            "Id": "mind",
+            "Level": 35
+          },
+          {
+            "Id": "nerve",
+            "Level": 45
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "streetwise",
+            "Level": 1
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 30,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 106,
+      "PlaceId": 66,
+      "X": 7.5,
+      "Y": 4.5,
+      "Occupation": "ganger",
+      "Role": "npc",
+      "FactionId": 18,
+      "Look": "3.3.3.4.3.0.0",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 45
+          },
+          {
+            "Id": "reflex",
+            "Level": 40
+          },
+          {
+            "Id": "mind",
+            "Level": 35
+          },
+          {
+            "Id": "nerve",
+            "Level": 50
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "knife",
+            "Level": 2
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 2
+          },
+          {
+            "Id": "brawling",
+            "Level": 2
+          },
+          {
+            "Id": "streetwise",
+            "Level": 2
+          }
+        ],
+        "Traits": [
+          {
+            "Id": "greed",
+            "Level": 1
+          }
+        ]
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 40,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 114,
+      "PlaceId": 66,
+      "X": 8.5,
+      "Y": 6.5,
+      "Occupation": "fixer",
+      "Role": "npc",
+      "FactionId": null,
+      "Look": "3.0.0.6.4.3.0",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 35
+          },
+          {
+            "Id": "reflex",
+            "Level": 40
+          },
+          {
+            "Id": "mind",
+            "Level": 50
+          },
+          {
+            "Id": "nerve",
+            "Level": 45
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "streetwise",
+            "Level": 3
+          },
+          {
+            "Id": "diplomacy",
+            "Level": 2
+          },
+          {
+            "Id": "merchant",
+            "Level": 2
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 2
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 600,
+      "Stance": "calm",
+      "Model": ""
+    },
+    {
+      "Id": 131,
+      "PlaceId": 116,
+      "X": 3.5,
+      "Y": 2.5,
+      "Occupation": "shopkeeper",
+      "Role": "shopkeeper",
+      "FactionId": null,
+      "Look": "2.0.2.7.1.5.-1",
+      "Sheet": {
+        "Stats": [
+          {
+            "Id": "body",
+            "Level": 40
+          },
+          {
+            "Id": "reflex",
+            "Level": 35
+          },
+          {
+            "Id": "mind",
+            "Level": 50
+          },
+          {
+            "Id": "nerve",
+            "Level": 35
+          }
+        ],
+        "Skills": [
+          {
+            "Id": "merchant",
+            "Level": 3
+          },
+          {
+            "Id": "guns_pistol",
+            "Level": 1
+          }
+        ],
+        "Traits": []
+      },
+      "Injury": 0,
+      "Alive": true,
+      "Money": 400,
+      "Stance": "calm",
+      "Model": ""
+    }
+  ],
+  "Items": [
+    {
+      "Id": 62,
+      "DefId": "scrap",
+      "HolderId": 61,
+      "Slot": "pack",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 70,
+      "Shots": 0
+    },
+    {
+      "Id": 64,
+      "DefId": "noodles",
+      "HolderId": 63,
+      "Slot": "pack",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 84,
+      "Shots": 0
+    },
+    {
+      "Id": 65,
+      "DefId": "idol",
+      "HolderId": 63,
+      "Slot": "pack",
+      "GX": 1,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 75,
+      "Shots": 0
+    },
+    {
+      "Id": 91,
+      "DefId": "shotgun",
+      "HolderId": 90,
+      "Slot": "hand",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 93,
+      "Shots": 8
+    },
+    {
+      "Id": 92,
+      "DefId": "photo",
+      "HolderId": 90,
+      "Slot": "pack",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 86,
+      "Shots": 0
+    },
+    {
+      "Id": 93,
+      "DefId": "scrap",
+      "HolderId": 90,
+      "Slot": "pack",
+      "GX": 1,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 83,
+      "Shots": 0
+    },
+    {
+      "Id": 95,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 99,
+      "Shots": 0
+    },
+    {
+      "Id": 96,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 1,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 73,
+      "Shots": 0
+    },
+    {
+      "Id": 97,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 2,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 79,
+      "Shots": 0
+    },
+    {
+      "Id": 98,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 3,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 62,
+      "Shots": 0
+    },
+    {
+      "Id": 99,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 4,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 64,
+      "Shots": 0
+    },
+    {
+      "Id": 100,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 5,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 80,
+      "Shots": 0
+    },
+    {
+      "Id": 101,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 6,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 60,
+      "Shots": 0
+    },
+    {
+      "Id": 102,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 7,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 75,
+      "Shots": 0
+    },
+    {
+      "Id": 103,
+      "DefId": "noodles",
+      "HolderId": 90,
+      "Slot": "stock",
+      "GX": 8,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 82,
+      "Shots": 0
+    },
+    {
+      "Id": 107,
+      "DefId": "shotgun",
+      "HolderId": 106,
+      "Slot": "hand",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 100,
+      "Shots": 8
+    },
+    {
+      "Id": 108,
+      "DefId": "jacket",
+      "HolderId": 106,
+      "Slot": "body",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 90,
+      "Shots": 0
+    },
+    {
+      "Id": 109,
+      "DefId": "credstick",
+      "HolderId": 106,
+      "Slot": "pack",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 66,
+      "Shots": 0
+    },
+    {
+      "Id": 110,
+      "DefId": "idol",
+      "HolderId": 106,
+      "Slot": "pack",
+      "GX": 1,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 88,
+      "Shots": 0
+    },
+    {
+      "Id": 115,
+      "DefId": "pistol",
+      "HolderId": 114,
+      "Slot": "hand",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 80,
+      "Shots": 12
+    },
+    {
+      "Id": 132,
+      "DefId": "holdout",
+      "HolderId": 131,
+      "Slot": "hand",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 97,
+      "Shots": 6
+    },
+    {
+      "Id": 134,
+      "DefId": "scrap",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 0,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 81,
+      "Shots": 0
+    },
+    {
+      "Id": 135,
+      "DefId": "photo",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 1,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 61,
+      "Shots": 0
+    },
+    {
+      "Id": 136,
+      "DefId": "idol",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 2,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 84,
+      "Shots": 0
+    },
+    {
+      "Id": 137,
+      "DefId": "knife",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 3,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 86,
+      "Shots": 0
+    },
+    {
+      "Id": 138,
+      "DefId": "photo",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 4,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 89,
+      "Shots": 0
+    },
+    {
+      "Id": 139,
+      "DefId": "lockpicks",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 5,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 71,
+      "Shots": 0
+    },
+    {
+      "Id": 140,
+      "DefId": "idol",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 6,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 87,
+      "Shots": 0
+    },
+    {
+      "Id": 141,
+      "DefId": "knuckles",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 7,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 71,
+      "Shots": 0
+    },
+    {
+      "Id": 142,
+      "DefId": "noodles",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 8,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 97,
+      "Shots": 0
+    },
+    {
+      "Id": 143,
+      "DefId": "katana",
+      "HolderId": 131,
+      "Slot": "stock",
+      "GX": 9,
+      "GY": 0,
+      "Rotated": false,
+      "Condition": 93,
+      "Shots": 0
+    }
+  ],
+  "Factions": [
+    {
+      "Id": 9,
+      "Type": "corp",
+      "Sector": "finance",
+      "Wealth": 6,
+      "Heat": 0,
+      "HqId": null,
+      "LeaderId": 10,
+      "Role": "parent",
+      "Destroyed": true
+    },
+    {
+      "Id": 12,
+      "Type": "corp",
+      "Sector": "arms",
+      "Wealth": 9,
+      "Heat": 0,
+      "HqId": null,
+      "LeaderId": 13,
+      "Role": "attacker",
+      "Destroyed": false
+    },
+    {
+      "Id": 15,
+      "Type": "corp",
+      "Sector": "biotech",
+      "Wealth": 7,
+      "Heat": 0,
+      "HqId": null,
+      "LeaderId": 16,
+      "Role": "rival",
+      "Destroyed": false
+    },
+    {
+      "Id": 18,
+      "Type": "gang",
+      "Sector": "street",
+      "Wealth": 2,
+      "Heat": 0,
+      "HqId": null,
+      "LeaderId": 19,
+      "Role": "neutral",
+      "Destroyed": false
+    },
+    {
+      "Id": 21,
+      "Type": "police",
+      "Sector": "street",
+      "Wealth": 2,
+      "Heat": 0,
+      "HqId": null,
+      "LeaderId": 22,
+      "Role": "neutral",
+      "Destroyed": false
+    }
+  ],
+  "Memberships": [
+    {
+      "Id": 11,
+      "PersonId": 10,
+      "FactionId": 9,
+      "Rank": "leader"
+    },
+    {
+      "Id": 14,
+      "PersonId": 13,
+      "FactionId": 12,
+      "Rank": "leader"
+    },
+    {
+      "Id": 17,
+      "PersonId": 16,
+      "FactionId": 15,
+      "Rank": "leader"
+    },
+    {
+      "Id": 20,
+      "PersonId": 19,
+      "FactionId": 18,
+      "Rank": "leader"
+    },
+    {
+      "Id": 23,
+      "PersonId": 22,
+      "FactionId": 21,
+      "Rank": "leader"
+    },
+    {
+      "Id": 111,
+      "PersonId": 106,
+      "FactionId": 18,
+      "Rank": "member"
+    }
+  ],
+  "Facts": [
+    {
+      "Id": 94,
+      "SubjectId": 66,
+      "Predicate": "is",
+      "ObjectId": null,
+      "Text": "The Drowned Mart is a noodle bar run by Nadia Vance.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 113,
+      "SubjectId": 90,
+      "Predicate": "bond",
+      "ObjectId": 104,
+      "Text": "Nadia Vance blames Ayo Jovanovic for a deal that went bad.",
+      "Revealed": false,
+      "At": 0
+    },
+    {
+      "Id": 133,
+      "SubjectId": 116,
+      "Predicate": "is",
+      "ObjectId": null,
+      "Text": "Odile\u0027s Bowl is a tattoo parlour run by Odile Achebe.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 144,
+      "SubjectId": 9,
+      "Predicate": "history",
+      "ObjectId": null,
+      "Text": "Aurum Holdings was the oldest money in the city: banks, debt, and the debts of governments.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 145,
+      "SubjectId": 9,
+      "Predicate": "history",
+      "ObjectId": 12,
+      "Text": "Last night Vanta Dynamics gunships levelled Aurum Tower in eleven minutes.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 146,
+      "SubjectId": 12,
+      "Predicate": "history",
+      "ObjectId": null,
+      "Text": "Vanta Dynamics builds weapons, and lately it has been using them itself.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 147,
+      "SubjectId": 12,
+      "Predicate": "history",
+      "ObjectId": 13,
+      "Text": "Its chairman, Ilya Silva, owed Aurum more than Vanta was worth.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 148,
+      "SubjectId": 114,
+      "Predicate": "history",
+      "ObjectId": 9,
+      "Text": "Mother brokered deals for Aurum for twenty years, off the books. She knew your family.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 149,
+      "SubjectId": 24,
+      "Predicate": "history",
+      "ObjectId": null,
+      "Text": "Your air car came down here, in a dead lot in the Ninth Ward, still burning.",
+      "Revealed": true,
+      "At": 0
+    },
+    {
+      "Id": 150,
+      "SubjectId": 50,
+      "Predicate": "history",
+      "ObjectId": 9,
+      "Text": "What is left of Aurum Tower: forty floors of glass and steel folded into the street.",
+      "Revealed": true,
+      "At": 0
+    }
+  ],
+  "Events": [],
+  "Emotions": [
+    {
+      "Id": 112,
+      "HolderId": 90,
+      "TargetId": 104,
+      "Kind": 6,
+      "Intensity": 2.2342138,
+      "HalfLife": 12,
+      "CauseId": null,
+      "At": 0
+    }
+  ],
+  "Choices": [],
+  "Sinks": [
+    {
+      "Id": 1,
+      "Name": "violence",
+      "Value": 0
+    },
+    {
+      "Id": 2,
+      "Name": "stealth",
+      "Value": 0
+    },
+    {
+      "Id": 3,
+      "Name": "charm",
+      "Value": 0
+    },
+    {
+      "Id": 4,
+      "Name": "tech",
+      "Value": 0
+    },
+    {
+      "Id": 5,
+      "Name": "greed",
+      "Value": 0
+    },
+    {
+      "Id": 6,
+      "Name": "mercy",
+      "Value": 0
+    },
+    {
+      "Id": 7,
+      "Name": "loyalty",
+      "Value": 0
+    },
+    {
+      "Id": 8,
+      "Name": "exposure",
+      "Value": 0
+    }
+  ],
+  "Quests": [],
+  "Director": [
+    {
+      "Id": 1,
+      "Tension": 0,
+      "LastBeat": 0,
+      "Beats": 0,
+      "LastKind": "",
+      "Vector": ""
+    }
+  ]
+}

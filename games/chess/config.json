@@ -1,0 +1,6 @@
+{
+  // Default settings for Motorwerk Chess
+  "setIndex": 0,
+  "vsAi": true,
+  "aiDepth": 2
+}

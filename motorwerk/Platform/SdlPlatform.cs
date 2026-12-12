@@ -154,6 +154,9 @@ public static class SdlPlatform
                             else if (ev.Button.Button < input.Mouse.Length)
                                 input.Mouse[ev.Button.Button] = ev.Button.Down;
                             break;
+                        case SDL.EventType.MouseWheel:
+                            input.MouseWheel += ev.Wheel.Direction == SDL.MouseWheelDirection.Flipped ? -ev.Wheel.Y : ev.Wheel.Y;
+                            break;
                         case SDL.EventType.GamepadAdded:
                             var slot = Array.FindIndex(pads, p => p.Handle == 0);
                             if (slot < 0) break; // already 8 players

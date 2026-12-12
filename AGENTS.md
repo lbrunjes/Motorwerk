@@ -91,7 +91,8 @@ games/rocket/
 
 **When the engine compiles the `.csproj` itself**, it reads only these settings:
 - `AssemblyName`, `ImplicitUsings`, `Nullable`, `AllowUnsafeBlocks` and `<Using>` items;
-- every `.cs` file under the folder, except those in `bin/` and `obj/`.
+- every `.cs` file under the folder, except those in `bin/` and `obj/` and those left out with
+  `<Compile Remove="tools/**;tests/**" />` (whole folders with `/**`, or single files).
 
 **What `dotnet build` produces:** `bin/Debug/net10.0/<name>.dll` and `<name>.zip`. Ship both.
 
@@ -224,12 +225,16 @@ list is open, `UiState.ListOpen` is true: don't treat "back" as leaving the scre
 
 ### Input
 - **Binding actions:** `Actions.Bind(action, bindings...)` in `Init`. The binding strings are:
-  - key names such as `"Space"`, `"Return"`, `"Left"`, `"W"` or `"Num1"`;
+  - key names such as `"Space"`, `"Return"`, `"Left"`, `"W"` or `"Num1"`. Punctuation and editing keys have names too:
+    `"Minus"`, `"Equals"`, `"LeftBracket"`, `"RightBracket"`, `"Backslash"`, `"Semicolon"`, `"Apostrophe"`,
+    `"Grave"`, `"Comma"`, `"Period"`, `"Slash"`, `"Insert"`, `"Home"`, `"PageUp"`, `"Delete"`, `"End"`, `"PageDown"`;
   - `"Pad.South"` (A on an Xbox pad), `"Pad.East"`, `"Pad.Start"`, `"Pad.DPadUp"`, ...;
   - `"Pad.LeftX-"` / `"Pad.LeftY+"` for stick directions;
   - `"Mouse.Left"`.
 - **Reading actions:** `Held`, `Pressed` and `Released(action, player)`, plus `PressedByAnyone(action)`.
   `Value(action, player)` is analog, from 0 to 1. `Direction(player, left, right, up, down)` gives a `Vector2`.
+- **Mouse:** `Input.MousePosition` (in screen units), `MousePressed`/`MouseHeld(button)`, and `Input.MouseWheel`:
+  the notches scrolled this frame, positive away from the player.
 - **Who uses what:** player 0 uses the keyboard and the first pad; players 1–7 use pads 2–8.
   `Input.Pads[i].Connected` says whether a player's pad is plugged in.
 - **Rebinding:** players can rebind controls through `Actions.Rebind` and `Actions.Capture(player)`.
@@ -240,7 +245,8 @@ list is open, `UiState.ListOpen` is true: don't treat "back" as leaving the scre
   - in `Label`, `Button` and `Checkbox` text: `"Press {jump} to jump"` draws the button bound to `"jump"` for
     player 1. `"{Pad.South}"`, `"{Pad.LeftShoulder}"` or `"{Pad.LeftX+}"` draw one button, written as bindings
     are. `"{Pad.DPad}"`, `"{Pad.LStick}"` and `"{Pad.RStick}"` draw the whole D-pad or stick, for "move";
-  - an action with no controller binding shows its key's name instead; other braces are drawn as written;
+  - while that player has no controller plugged in, or the action has no controller binding, it shows the key's name in
+    brackets instead (`[Space]`), so keyboard players see what to press; other braces are drawn as written;
   - as an entity: `World.Create(new Transform(new(x, y)), new Icon("jump", Player: 0, Size: 32))`;
   - to centre such text, measure it with `Icons.MeasureText(engine, text, size)`, not `Renderer.MeasureText`.
 
@@ -264,6 +270,9 @@ list is open, `UiState.ListOpen` is true: don't treat "back" as leaving the scre
 - **Tunable numbers** (round length, speeds) belong in `config.json`, so they're easy to change without code.
 - **Saves:** `Saves.Save("highscore", new HighScore(name, score))` and `Saves.Load<HighScore>("highscore")`,
   which returns null if there's no save. Use records for saves; they're stored as JSON per game.
+  `Saves.Slots()` lists every slot in the folder, including JSON files players copied in (only names made of
+  letters, digits, `-` and `_`). Loading ignores the case of property names, so camelCase JSON from other tools
+  loads too. The platformer keeps its levels this way.
 
 ### Handy extras
 - **Noise:** `new Noise(seed).Fractal(x, y, octaves)` returns values from -1 to 1, for maps, caves and terrain.

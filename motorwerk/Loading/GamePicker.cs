@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Motorwerk;
 
 /// <summary>
@@ -20,9 +22,17 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
     sealed class PickScene(List<GameInfo> games, IReadOnlyList<string> folders, string? error) : Scene
     {
         static readonly Color Good = Color.Hex("#6ac46a"), Caution = Color.Hex("#ff9f40"), Bad = Color.Hex("#ff5555");
+        const float ListTop = 120, RowH = 96;
 
-        int selected;
+        /// <summary>One game's row: its button and the things drawn with it, which move with it when the list scrolls.</summary>
+        sealed record Row(Entity Button, string Text, Vector2 Size, Entity? Icon, Entity About, Entity Sandbox, Entity Signature, float SignatureX);
+
+        readonly List<Row> rows = [];
+        int selected, scroll;
+        float left;
         bool confirming; // Play was pressed once on a game that isn't sandboxed
+        Entity notice, play, moreAbove, moreBelow;
+        string message = "";
 
         public override void Enter(Engine engine)
         {
@@ -31,45 +41,45 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
             World.Create(new Transform(new(40, 30)), new Label("Choose a game", Color.Gold, 40));
             World.Create(new Transform(new(40, 84)), new Label("Looking in: " + string.Join("  ", folders), Color.Gray, 14));
 
-            var message = games.Count == 0 ? "No games found. Put a game's .dll (with its assets folder) in one of the folders above."
-                : games.Count > MaxShown ? $"Showing {MaxShown} of {games.Count} games."
+            message = games.Count == 0 ? "No games found. Put a game's .dll (with its assets folder) in one of the folders above."
+                : games.Count > MaxShown ? $"{games.Count} games: scroll for more."
                 : "";
-            var notice = World.Create(new Transform(new(40, 610)),
+            notice = World.Create(new Transform(new(40, 610)),
                 error is null ? new Label(message, Color.Gray, 16) : new Label(error.Split('\n')[0], Bad, 16));
+            moreAbove = World.Create(new Transform(new(screen.X - 120, 96)), new Label("", Color.Gray, 16));
+            moreBelow = World.Create(new Transform(new(screen.X - 120, 610)), new Label("", Color.Gray, 16));
             World.Create(new Transform(new(40, screen.Y - 76)), new Button("Quit", new(200, 52), e => e.Quit()));
-            var play = World.Create(new Transform(new(screen.X - 240, screen.Y - 76)), new Button("Play", new(200, 52)));
-            World.Set(play, World.Get<Button>(play) with { OnClick = e => Play(e, notice, play) });
+            play = World.Create(new Transform(new(screen.X - 240, screen.Y - 76)), new Button("Play", new(200, 52)));
+            World.Set(play, World.Get<Button>(play) with { OnClick = Play });
 
             // Games with an assets/icon.png show it to the left of their row; the rows make room if any do.
-            var shown = games.Take(MaxShown).ToList();
-            var left = shown.Any(g => g.Icon is not null) ? 40 + IconSize + 12 : 40;
-            var buttons = new List<Entity>();
-            foreach (var (game, i) in shown.Select((g, i) => (g, i)))
+            left = games.Any(g => g.Icon is not null) ? 40 + IconSize + 12 : 40;
+            foreach (var (game, i) in games.Select((g, i) => (g, i)))
             {
-                var y = 120 + i * 96;
-                if (game.Icon is { } icon)
+                Entity? icon = null;
+                if (game.Icon is { } png)
                 {
-                    var texture = engine.Renderer.LoadTexture(icon, $"{game.Title} icon");
+                    var texture = engine.Renderer.LoadTexture(png, $"{game.Title} icon");
                     var scale = (float)IconSize / Math.Max(1, Math.Max(texture.Width, texture.Height));
-                    World.Create(new Transform(new(40, y), Scale: scale), new Sprite(SpriteSheet.Grid(texture, texture.Width, texture.Height)));
+                    icon = World.Create(new Transform(new(40, 0), Scale: scale), new Sprite(SpriteSheet.Grid(texture, texture.Width, texture.Height)));
                 }
                 var by = game.Author.Length > 0 ? $"   by {game.Author}" : "";
                 var dll = game.DllVersion.Length > 0 ? $" (dll {game.DllVersion})" : "";
-                buttons.Add(World.Create(
-                    new Transform(new(left, y)),
-                    new Button($"{game.Title}   v{game.Version}{dll}{by}", new(screen.X - 40 - left, 44), e =>
+                var text = $"{game.Title}   v{game.Version}{dll}{by}";
+                var size = new Vector2(screen.X - 40 - left, 44);
+                var button = World.Create(new Transform(new(left, 0)), new Button(text, size, e =>
+                {
+                    if (selected == i)
                     {
-                        if (selected == i)
-                        {
-                            Play(e, notice, play);
-                        }
-                        else
-                        {
-                            Select(buttons, i, notice, play, message);
-                        }
-                    })));
-                var about = game.Description.Length > 0 ? game.Description : Path.GetFileName(game.Path);
-                World.Create(new Transform(new(left + 8, y + 50)), new Label(about, Color.Gray, 16));
+                        Play(e);
+                    }
+                    else
+                    {
+                        Select(i);
+                    }
+                }));
+                var about = World.Create(new Transform(new(left + 8, 0)),
+                    new Label(game.Description.Length > 0 ? game.Description : Path.GetFileName(game.Path), Color.Gray, 16));
 
                 var (sandbox, sandboxColor) = game.Sandboxed ? ("Sandboxed", Good)
                     : ($"Not sandboxed, uses {string.Join(", ", game.SandboxProblems.Take(2))}"
@@ -81,35 +91,83 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
                     { Status: SignatureStatus.Invalid } s => ($"Bad signature: {s.Detail}", Bad),
                     _ => ("Unsigned", Color.Gray),
                 };
-                if (signature.Length > 70) signature = signature[..67] + "...";
-                World.Create(new Transform(new(left + 8, y + 72)), new Label(sandbox, sandboxColor, 16));
+                if (signature.Length > 70)
+                {
+                    signature = signature[..67] + "...";
+                }
                 var signatureX = screen.X - 40 - engine.Renderer.MeasureText(signature, 16).X;
-                World.Create(new Transform(new(signatureX, y + 72)), new Label(signature, signatureColor, 16));
+                rows.Add(new Row(button, text, size, icon, about,
+                    World.Create(new Transform(new(left + 8, 0)), new Label(sandbox, sandboxColor, 16)),
+                    World.Create(new Transform(new(signatureX, 0)), new Label(signature, signatureColor, 16)), signatureX));
             }
 
-            if (buttons.Count > 0)
+            if (rows.Count > 0)
             {
-                Select(buttons, 0, notice, play, message);
-                World.Res<UiState>().Focused = buttons[0];
+                World.Res<UiState>().Focused = rows[0].Button;
                 var hint = "{ui_confirm} plays the highlighted game";
                 World.Create(new Transform(new((screen.X - Icons.MeasureText(engine, hint, 18).X) / 2, screen.Y - 62)), new Label(hint, Color.Gray, 18));
             }
+            Layout(World);
 
-            // Moving the focus (D-pad, stick or arrows) onto a game highlights it, so A then starts that game.
-            Updates.Add((w, _) =>
+            // Moving the focus (D-pad, stick, arrows or mouse wheel) onto a game highlights it, so A then starts that
+            // game; the list scrolls to keep it in view.
+            Updates.Add((w, f) =>
             {
-                var focused = buttons.FindIndex(b => b == w.Res<UiState>().Focused);
+                if (f.Input.MouseWheel != 0 && rows.Count > 0)
+                {
+                    w.Res<UiState>().Focused = rows[Math.Clamp(selected - Math.Sign(f.Input.MouseWheel), 0, rows.Count - 1)].Button;
+                }
+                var focused = rows.FindIndex(r => r.Button == w.Res<UiState>().Focused);
                 if (focused >= 0 && focused != selected)
                 {
-                    Select(buttons, focused, notice, play, message);
+                    Select(focused);
                 }
             });
         }
 
-        /// <summary>Sandboxed games start straight away; others need a second press, after a warning.</summary>
-        void Play(Engine engine, Entity notice, Entity play)
+        /// <summary>
+        /// Scrolls so the selected game shows, and places the rows. A row out of view shrinks to an empty 1x1 button
+        /// just off the left edge, above or below the list, so up/down still reaches it in order (and then it
+        /// scrolls into view), and its icon and labels move off screen.
+        /// </summary>
+        void Layout(World w)
         {
-            if (selected >= games.Count) return;
+            scroll = Math.Clamp(scroll, selected - MaxShown + 1, selected);
+            scroll = Math.Clamp(scroll, 0, Math.Max(0, rows.Count - MaxShown));
+            for (var i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                var visible = i >= scroll && i < scroll + MaxShown;
+                var y = ListTop + (i - scroll) * RowH;
+                var parked = i < scroll ? ListTop - 10 + i * 0.01f : ListTop + MaxShown * RowH + i * 0.01f;
+                var away = visible ? 0 : -10000;
+                var text = i == selected ? "▶ " + row.Text : row.Text;
+                w.Set(row.Button, w.Get<Transform>(row.Button) with { Position = visible ? new(left, y) : new(-10, parked) });
+                w.Set(row.Button, w.Get<Button>(row.Button) with
+                {
+                    Text = visible ? text : "",
+                    Size = visible ? row.Size : new(1, 1),
+                });
+                if (row.Icon is { } icon)
+                {
+                    w.Set(icon, w.Get<Transform>(icon) with { Position = new(40 + away, y) });
+                }
+                w.Set(row.About, w.Get<Transform>(row.About) with { Position = new(left + 8 + away, y + 50) });
+                w.Set(row.Sandbox, w.Get<Transform>(row.Sandbox) with { Position = new(left + 8 + away, y + 72) });
+                w.Set(row.Signature, w.Get<Transform>(row.Signature) with { Position = new(row.SignatureX + away, y + 72) });
+            }
+            w.Set(moreAbove, w.Get<Label>(moreAbove) with { Value = scroll > 0 ? $"▲ {scroll} more" : "" });
+            var below = rows.Count - scroll - MaxShown;
+            w.Set(moreBelow, w.Get<Label>(moreBelow) with { Value = below > 0 ? $"▼ {below} more" : "" });
+        }
+
+        /// <summary>Sandboxed games start straight away; others need a second press, after a warning.</summary>
+        void Play(Engine engine)
+        {
+            if (selected >= games.Count)
+            {
+                return;
+            }
             var game = games[selected];
             if (game.Sandboxed || confirming)
             {
@@ -122,15 +180,14 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
             World.Set(play, World.Get<Button>(play) with { Text = "Run anyway" });
         }
 
-        void Select(List<Entity> buttons, int index, Entity notice, Entity play, string message)
+        void Select(int index)
         {
             selected = index;
-            for (var i = 0; i < buttons.Count; i++)
+            Layout(World);
+            if (!confirming)
             {
-                var text = World.Get<Button>(buttons[i]).Text.TrimStart('▶', ' ');
-                World.Set(buttons[i], World.Get<Button>(buttons[i]) with { Text = i == index ? "▶ " + text : text });
+                return;
             }
-            if (!confirming) return;
             confirming = false;
             World.Set(notice, new Label(message, Color.Gray, 16));
             World.Set(play, World.Get<Button>(play) with { Text = "Play" });

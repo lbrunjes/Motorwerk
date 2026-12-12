@@ -174,7 +174,8 @@ public class MyGame : IGame
 - **Button icons** – Xbox-style controller icons, the same in every game (`assets/pad/buttons.png`). Write
   `"Press {jump} to jump"` in any `Label`, `Button` or `Checkbox` to show the button bound to an action (it follows rebinding),
   `"{Pad.South}"` for one button, or `"{Pad.DPad}"` / `"{Pad.LStick}"` for the whole D-pad or stick. The `Icon("jump")`
-  component shows one on its own, and `Icons.MeasureText` measures text holding them.
+  component shows one on its own, and `Icons.MeasureText` measures text holding them. With no controller plugged in, an
+  action shows its key instead, e.g. `[Space]`.
 - **Noise** – seeded 2D simplex noise: `new Noise(42).Sample(x, y)` or `.Fractal(x * 0.01f, y * 0.01f, octaves: 5)`, both -1..1. Handy for terrain, clouds and wobble.
 - **Assets** – `Assets.Texture/Font/Sound/Text/Sheet(...)` and `Assets.Exists(...)`; see *Game assets* below. Sprite sheets can be a grid, Aseprite / TexturePacker JSON, or a small hand-written JSON (see `demo/assets/hero.json`).
 - **Audio** – `var coin = engine.Assets.Sound("coin.wav");` then `engine.Audio.Play(coin)` (optional volume 0–1; `engine.Audio.Volume` is the master). WAV only; any number of sounds can overlap. Without a sound device the game simply runs silent.

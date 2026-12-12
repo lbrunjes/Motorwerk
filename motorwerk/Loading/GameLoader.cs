@@ -64,9 +64,17 @@ public static class GameLoader
             .Concat(project.Descendants("Using").Select(u => u.Attribute("Include")?.Value).OfType<string>());
 
         var parse = new CSharpParseOptions(LanguageVersion.Latest);
-        var skip = new[] { "bin", "obj" }.Select(d => Path.Combine(dir, d) + Path.DirectorySeparatorChar).ToArray();
+        // bin/ and obj/ are never source; <Compile Remove="tools/**;Old.cs"/> also leaves out folders (a game's own
+        // tools and tests) or single files, as dotnet build does.
+        var removed = project.Descendants("Compile").Select(c => c.Attribute("Remove")?.Value).OfType<string>()
+            .SelectMany(v => v.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Select(p => p.Replace('\\', '/'))
+            .ToList();
+        var skip = new[] { "bin", "obj" }.Concat(removed.Where(p => p.EndsWith("/**")).Select(p => p[..^3]))
+            .Select(d => Path.GetFullPath(Path.Combine(dir, d)) + Path.DirectorySeparatorChar).ToArray();
+        var skipFiles = removed.Where(p => !p.Contains('*')).Select(p => Path.GetFullPath(Path.Combine(dir, p))).ToHashSet();
         var trees = Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !skip.Any(f.StartsWith))
+            .Where(f => !skip.Any(Path.GetFullPath(f).StartsWith) && !skipFiles.Contains(Path.GetFullPath(f)))
             .Select(f => CSharpSyntaxTree.ParseText(SourceText.From(File.ReadAllText(f), Encoding.UTF8), parse, f))
             .Append(CSharpSyntaxTree.ParseText(SourceText.From(string.Join("\n", usings.Select(u => $"global using global::{u};")), Encoding.UTF8), parse, "GlobalUsings.g.cs"));
 
