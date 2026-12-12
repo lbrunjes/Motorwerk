@@ -1,0 +1,31 @@
+{
+  // Platformer defaults. Players' own changes go to the game's settings file; anything not set there comes from here.
+  // Speeds are pixels per second (a tile is 32 pixels), times are seconds.
+  "tuning": {
+    "MaxSpeed": 260,        // running speed
+    "Accel": 2200,          // speeding up on the ground
+    "Friction": 2400,       // slowing down on the ground with nothing pressed
+    "AirAccel": 1500,       // steering in the air
+    "Gravity": 1800,
+    "JumpVel": 640,         // take-off speed of a jump (let go early for a lower jump)
+    "MaxFall": 900,
+    "Coyote": 0.1,          // a jump still works this long after running off a ledge...
+    "JumpBuffer": 0.12,     // ...and this long before landing
+    "DropTime": 0.25,       // down + jump falls through one-way platforms for this long
+    "PushSpeed": 150,       // top speed while pushing a crate
+    "ElevatorSpeed": 96,
+    "ElevatorWait": 1,      // pause at each end
+    "ClimbSpeed": 150,      // ladders, up and down...
+    "ClimbSide": 90,        // ...and sideways
+    "GrowRate": 0.1,        // the secret: hold any 4 buttons to grow by this much of normal size per second...
+    "GrowMax": 3,           // ...up to this size
+    "ThrowReachX": 22,      // how far away (gap between bodies) a player can be grabbed, sideways...
+    "ThrowReachY": 12,      // ...and up and down
+    "ThrowVx": 420,         // a thrown player's speed, sideways...
+    "ThrowVy": 760,         // ...and up (higher than a jump: toss teammates up to ledges)
+    "ThrowTime": 0.9,       // how long a thrown player has little air control
+    "ThrowControl": 0.15,   // how much air control they have meanwhile
+    "ThrowCooldown": 0.35,
+    "FinishTime": 4         // how long the finish order shows before the next level
+  }
+}

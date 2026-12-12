@@ -5,11 +5,13 @@ namespace tests;
 
 public class IconTests
 {
-    /// <summary>An engine whose textures are the size of the real button sheet (7 x 4 cells of 64px).</summary>
-    static (Engine Engine, FakeRenderer Renderer) Create(TempDir dir)
+    /// <summary>An engine whose textures are the size of the real button sheet (7 x 4 cells of 64px), with controllers plugged in for players 1 and 2 unless <paramref name="pads"/> is false.</summary>
+    static (Engine Engine, FakeRenderer Renderer) Create(TempDir dir, bool pads = true)
     {
         var renderer = new FakeRenderer { TextureSize = (7 * 64, 4 * 64) };
         var engine = TestEngine.Create(dir, renderer);
+        engine.Input.Pads[0].Connected = pads;
+        engine.Input.Pads[1].Connected = pads;
         engine.Actions.Bind("jump", "Space", "Pad.South");
         engine.Actions.Bind("type", "T");
         return (engine, renderer);
@@ -100,7 +102,7 @@ public class IconTests
 
         Assert.That(calls.Count(c => c.StartsWith("texture")), Is.Zero);
         Assert.That(string.Concat(calls.Where(c => c.StartsWith("text ")).Select(c => c[5..])),
-            Is.EqualTo("{*} {Pad.Nope} {scoreType T"), "an action without a pad binding shows its key's name");
+            Is.EqualTo("{*} {Pad.Nope} {scoreType [T]"), "an action without a pad binding shows its key's name");
     }
 
     [Test]
@@ -120,8 +122,28 @@ public class IconTests
             $"clear {Color.Black}",
             $"texture {Cell(0)} -> {new RectF(10, 10, 32, 32)}",
             $"texture {Cell(3)} -> {new RectF(50, 10, 48, 48)}",
-            "text T",
+            "text [T]",
         }));
+    }
+
+    [Test]
+    public void WithoutAControllerActionsShowTheirKeys()
+    {
+        using var dir = new TempDir();
+        var (engine, renderer) = Create(dir, pads: false);
+        engine.Actions.Bind("fire", "Pad.RightTrigger+", "Mouse.Left");
+
+        var calls = DrawScene(engine, renderer,
+            [new Transform(new(0, 0)), new Label("{jump} Jump  {fire} Fire  {Pad.South}", Color.White, 20)],
+            [new Transform(new(0, 100)), new Icon("jump")]);
+
+        Assert.That(string.Concat(calls.Where(c => c.StartsWith("text ")).Select(c => c[5..])),
+            Is.EqualTo("[Space] Jump  [Mouse Left] Fire  [Space]"), "keys in brackets, the pad binding skipped for the keyboard one");
+        Assert.That(calls.Count(c => c.StartsWith("texture")), Is.EqualTo(1), "only a button named outright still draws as a button");
+
+        engine.Input.Pads[0].Connected = true;
+        Assert.That(DrawScene(engine, renderer, [new Transform(new(0, 0)), new Label("{jump}", Color.White, 20)]),
+            Does.Contain($"texture {Cell(0)} -> {new RectF(0, -4, 28, 28)}"), "plugging a controller in brings the buttons back");
     }
 
     [Test]

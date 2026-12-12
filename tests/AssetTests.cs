@@ -48,6 +48,29 @@ public class AssetTests
         }
     }
 
+    record Table(string Name, List<int> Values, int Count);
+
+    [Test]
+    public void JsonAssetsReadIntoRecords()
+    {
+        var (dir, assets, _) = Setup();
+        using var _dir = dir;
+        File.WriteAllText(dir.File("game/assets/table.json"), """
+            {
+              // comments and trailing commas are fine, names match in any case
+              "name": "loot",
+              "VALUES": [1, 2, 3],
+            }
+            """);
+        File.WriteAllText(dir.File("game/assets/broken.json"), "{ nope");
+        var table = assets.Json<Table>("table.json");
+        Assert.That(table?.Name, Is.EqualTo("loot"));
+        Assert.That(table?.Values, Is.EqualTo(new[] { 1, 2, 3 }));
+        Assert.That(table?.Count, Is.Zero, "missing keys get defaults");
+        Assert.That(assets.Json<Table>("broken.json"), Is.Null);
+        Assert.That(assets.Json<Table>("nowhere.json"), Is.Null);
+    }
+
     [Test]
     public void PathsCantLeaveAnySource()
     {

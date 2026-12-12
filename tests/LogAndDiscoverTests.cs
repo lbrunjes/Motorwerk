@@ -125,6 +125,45 @@ public class LogAndDiscoverTests
     }
 
     [Test]
+    public void TheListScrollsToReachEveryGame()
+    {
+        using var dir = new TempDir();
+        var games = Enumerable.Range(1, 8)
+            .Select(i => new GameInfo(dir.File($"g{i}.dll"), $"Game{i}", "1.0", "", "", [], new(SignatureStatus.Unsigned))).ToList();
+        var engine = TestEngine.Create(dir);
+        new GamePicker(games, [dir.Path]).Init(engine);
+        engine.Update(0.016f);
+        var world = engine.Scenes.Current!.World;
+        var rows = world.Query<Button>().Where(b => b.A.Text is not ("Quit" or "Play")).Select(b => b.Entity).ToList();
+        string[] Shown() => [.. world.Query<Button>().Where(b => b.A.Size.X > 1 && b.A.Text.Contains("Game")).OrderBy(b => world.Get<Transform>(b.Entity).Position.Y).Select(b => b.A.Text)];
+        string More() => string.Join(" ", world.Query<Label>().Select(l => l.A.Value).Where(v => v.StartsWith("▲") || v.StartsWith("▼")));
+
+        Assert.That(rows, Has.Count.EqualTo(8), "every game gets a row");
+        Assert.That(Shown(), Is.EqualTo(new[] { "▶ Game1   v1.0", "Game2   v1.0", "Game3   v1.0", "Game4   v1.0", "Game5   v1.0" }));
+        Assert.That(More(), Is.EqualTo("▼ 3 more"));
+
+        for (var i = 0; i < 7; i++)
+        {
+            engine.Input.Keys[(int)Key.Down] = true;
+            engine.Update(0.016f);
+            engine.Input.BeginFrame();
+            engine.Input.Keys[(int)Key.Down] = false;
+            engine.Update(0.016f);
+            engine.Input.BeginFrame();
+        }
+        Assert.That(Shown(), Is.EqualTo(new[] { "Game4   v1.0", "Game5   v1.0", "Game6   v1.0", "Game7   v1.0", "▶ Game8   v1.0" }), "down reaches the last game and scrolls it into view");
+        Assert.That(More(), Is.EqualTo("▲ 3 more"));
+        Assert.That(world.Query<Button>().Where(b => b.A.Size.X > 1 && b.A.Text.Contains("Game")).Select(b => world.Get<Transform>(b.Entity).Position.Y),
+            Is.EquivalentTo(new[] { 120f, 216f, 312f, 408f, 504f }), "the shown games fill the usual five places");
+
+        engine.Input.MouseWheel = 1;
+        engine.Update(0.016f);
+        engine.Input.BeginFrame();
+        Assert.That(Shown()[^1], Is.EqualTo("Game8   v1.0"), "the wheel moves the highlight up");
+        Assert.That(Shown()[^2], Is.EqualTo("▶ Game7   v1.0"));
+    }
+
+    [Test]
     public void SandboxedGamesStartWithOnePress()
     {
         using var dir = new TempDir();

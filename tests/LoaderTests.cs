@@ -45,6 +45,24 @@ public class LoaderTests
     }
 
     [Test]
+    public void CompileRemoveLeavesOutAGamesToolsAndTests()
+    {
+        using var dir = MakeProject(Source);
+        File.WriteAllText(dir.File("tiny.csproj"), Csproj.Replace("</Project>", """
+              <ItemGroup>
+                <Compile Remove="tools/**;tests/**;Old.cs" />
+              </ItemGroup>
+            </Project>
+            """));
+        Directory.CreateDirectory(dir.File("tools/Baker"));
+        Directory.CreateDirectory(dir.File("tests"));
+        File.WriteAllText(dir.File("tools/Baker/Program.cs"), "this is a separate program");
+        File.WriteAllText(dir.File("tests/Tests.cs"), "this is a test project");
+        File.WriteAllText(dir.File("Old.cs"), "this file is excluded");
+        Assert.That(GameLoader.Load(dir.File("tiny.csproj")).Game.Name, Is.EqualTo("Tiny 6"));
+    }
+
+    [Test]
     public void LoadsAGameFromADll()
     {
         using var dir = MakeProject(Source);

@@ -1,0 +1,47 @@
+{
+  // The core rules. Every check is a d100 roll against a chance in percent: roll it or under to succeed.
+  // 01-05 always succeed, 96-00 always fail. Half the chance or under is a hard success, a tenth a critical.
+  //
+  // Anything a trait or an item can modify is named by id: a stat, a derived value or a skill.
+  // Traits and items carry "mods" ({ "dodge": 10 }); a trait's mods are per level.
+
+  // The four stats. Characters start each at "start" and buy steps of creation.statStep up to "max".
+  "stats": [
+    { "id": "body",   "name": "Body",   "start": 40, "min": 20, "max": 80, "desc": "Toughness and strength: hit points, carrying, melee damage, shrugging off wounds." },
+    { "id": "reflex", "name": "Reflex", "start": 40, "min": 20, "max": 80, "desc": "Speed and coordination: guns, blades, stealth, dodging, moving and acting first." },
+    { "id": "mind",   "name": "Mind",   "start": 40, "min": 20, "max": 80, "desc": "Wits and learning: hacking, repairs, medicine, deals and seeing through lies." },
+    { "id": "nerve",  "name": "Nerve",  "start": 40, "min": 20, "max": 80, "desc": "Will and presence: talking people round, scaring them, keeping your head under fire." }
+  ],
+
+  // Derived values: base + the sum of stat (or other value) times factor, rounded down, plus mods.
+  "derived": [
+    { "id": "hp",         "name": "Hit points",   "base": 12, "from": { "body": 0.25 } },
+    { "id": "dodge",      "name": "Dodge",        "base": 10, "from": { "reflex": 0.5 }, "percent": true },
+    { "id": "grit",       "name": "Grit",         "base": 0,  "from": { "body": 0.5, "nerve": 0.5 }, "percent": true },
+    { "id": "move",       "name": "Move",         "base": 3,  "from": { "reflex": 0.05 } },
+    { "id": "carry",      "name": "Carry (lb)",   "base": 10, "from": { "body": 0.5 } },
+    { "id": "might",      "name": "Melee damage", "base": -4, "from": { "body": 0.1 } },
+    { "id": "armor",      "name": "Armor",        "base": 0 },
+    { "id": "initiative", "name": "Initiative",   "base": 0,  "from": { "reflex": 1, "mind": 0.25 } }
+  ],
+
+  // How armour treats each kind of damage (its armour value is multiplied by "armor"),
+  // and how much what gets through hurts (times "wound").
+  "damageTypes": [
+    { "id": "ballistic", "name": "ballistic", "armor": 1,   "wound": 1 },
+    { "id": "cutting",   "name": "cutting",   "armor": 1,   "wound": 1.5 },
+    { "id": "energy",    "name": "energy",    "armor": 0.5, "wound": 1 },
+    { "id": "blunt",     "name": "blunt",     "armor": 1,   "wound": 1 }
+  ],
+
+  // Where an attack is aimed: a penalty to hit, a wound multiplier, and which armour slot covers it.
+  "locations": [
+    { "id": "torso",  "name": "Torso",  "penalty": 0,   "wound": 1,   "armor": "body" },
+    { "id": "vitals", "name": "Vitals", "penalty": -20, "wound": 1.5, "armor": "body" },
+    { "id": "head",   "name": "Head",   "penalty": -30, "wound": 2,   "armor": "head" }
+  ],
+
+  // Character creation: points per stat step, per skill rank; each rank adds rankValue percent.
+  // Skills start at half their stat (trained-only skills at nothing until they have a rank).
+  "creation": { "statStep": 5, "statCost": 1, "rankCost": 1, "rankValue": 10, "maxRank": 5 }
+}

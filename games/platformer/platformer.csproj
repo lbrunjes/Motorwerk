@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>platformer</AssemblyName>
+    <RootNamespace>Platformer</RootNamespace>
+    <!-- Shown in the engine's discover list. -->
+    <AssemblyTitle>Platformer</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <Authors>Brunjes Labs</Authors>
+    <Description>Local co-op platformer for up to 8 players, with a level editor</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The sound baker is a separate console tool, not part of the game. -->
+    <Compile Remove="tools/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The host provides the engine at runtime, so don't copy it. -->
+    <ProjectReference Include="..\..\motorwerk\motorwerk.csproj" Private="false" />
+  </ItemGroup>
+  <!-- Packs README.md, config.json and assets/ into platformer.zip beside platformer.dll after each build. -->
+  <Import Project="..\..\motorwerk\build\Motorwerk.Game.targets" />
+</Project>

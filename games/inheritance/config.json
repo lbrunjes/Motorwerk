@@ -1,0 +1,19 @@
+{
+  // INHERITANCE defaults. Players' own changes go to the game's settings file; anything not set there comes from here.
+  "tuning": {
+    "MinutesPerSecond": 0.5,     // game minutes that pass per real second while exploring
+    "TickSeconds": 1.0,          // real seconds per combat tick (one game second); raise it for slower fights
+    "WalkScale": 0.8,            // tiles per second per point of Move
+    "StartPoints": 40,           // creation points for a new heir (costs are in data/rules.json and traits.json)
+    "FlawLimit": -12,            // flaws can give back at most this many points
+    "HealMinutes": 3,            // out of combat, the party heals a hit point every this many game minutes
+    "LeadPlaces": 5,             // a revenge stage's target turns up after this many new places per stage
+    "StageNoise": 5,             // each finished revenge stage counts this much towards the attacker's heat
+    "BaseBudget": 1500,          // credits for the starting loadout...
+    "BudgetPerWealth": 2500,     // ...plus this much per level of Wealth
+    "BeatMinutes": 40,           // the director waits about this many game minutes between story beats
+    "AutoPauseCombat": true,     // pause and open orders when a fight starts
+    "AutoPauseAllyDown": true,   // ...and when the heir or a drone goes down
+    "Zoom": 2                    // sprite and tile scale (32px art drawn at 64px)
+  }
+}

@@ -35,6 +35,9 @@ public sealed class InputState
     /// <summary>Where the mouse was last frame (MousePosition != PreviousMousePosition means it moved).</summary>
     public Vector2 PreviousMousePosition { get; private set; }
 
+    /// <summary>How far the mouse wheel turned this frame, in notches: positive is scrolling up (away from you).</summary>
+    public float MouseWheel { get; internal set; }
+
     /// <summary>Text typed this frame (already respects shift, keyboard layout, IME).</summary>
     public string TypedText { get; internal set; } = "";
 
@@ -81,5 +84,6 @@ public sealed class InputState
         }
         KeyEventList.Clear();
         TypedText = "";
+        MouseWheel = 0;
     }
 }

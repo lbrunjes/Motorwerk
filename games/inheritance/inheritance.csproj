@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>inheritance</AssemblyName>
+    <RootNamespace>Inheritance</RootNamespace>
+    <!-- Shown in the engine's discover list. -->
+    <AssemblyTitle>INHERITANCE</AssemblyTitle>
+    <Version>0.1.0</Version>
+    <Authors>Brunjes Labs</Authors>
+    <Description>High cyberpunk RPG: the heir to a fallen corporation survives, then takes revenge.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The art/world Baker and the tests are separate projects; the engine skips them too when it compiles this. -->
+    <Compile Remove="tools/**;tests/**" />
+    <None Remove="tools/**;tests/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The host provides the engine at runtime, so don't copy it. -->
+    <ProjectReference Include="..\..\motorwerk\motorwerk.csproj" Private="false" />
+  </ItemGroup>
+  <!-- Packs README.md, config.json and assets/ into inheritance.zip beside inheritance.dll after each build. -->
+  <Import Project="..\..\motorwerk\build\Motorwerk.Game.targets" />
+</Project>

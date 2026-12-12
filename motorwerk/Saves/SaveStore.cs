@@ -8,7 +8,8 @@ namespace Motorwerk;
 /// </summary>
 public sealed class SaveStore(string directory)
 {
-    static readonly JsonSerializerOptions Options = new() { WriteIndented = true, IncludeFields = true };
+    // Reading ignores the case of property names, so JSON written by other tools (often camelCase) loads too.
+    static readonly JsonSerializerOptions Options = new() { WriteIndented = true, IncludeFields = true, PropertyNameCaseInsensitive = true };
 
     public string Directory => directory;
 
@@ -19,17 +20,23 @@ public sealed class SaveStore(string directory)
         return new(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "motorwerk", safe));
     }
 
+    static bool ValidSlot(string slot) => slot.Length > 0 && slot.All(c => char.IsLetterOrDigit(c) || c is '-' or '_');
+
     public string Path(string slot)
     {
-        if (slot.Length == 0 || slot.Any(c => !(char.IsLetterOrDigit(c) || c is '-' or '_')))
+        if (!ValidSlot(slot))
             throw new ArgumentException($"Save slot '{slot}' may only use letters, digits, '-' and '_'.", nameof(slot));
         return System.IO.Path.Combine(directory, slot + ".json");
     }
 
+    /// <summary>Writes the slot. The file is replaced in one step, so a crash mid-save leaves the old save intact.</summary>
     public void Save<T>(string slot, T data)
     {
         System.IO.Directory.CreateDirectory(directory);
-        File.WriteAllText(Path(slot), JsonSerializer.Serialize(data, Options));
+        var path = Path(slot);
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(data, Options));
+        File.Move(temp, path, overwrite: true);
     }
 
     /// <summary>Returns the saved data, or null if the slot is empty or unreadable.</summary>
@@ -43,7 +50,8 @@ public sealed class SaveStore(string directory)
 
     public void Delete(string slot) => File.Delete(Path(slot));
 
+    /// <summary>The saved slots, sorted. JSON files whose names aren't valid slot names (spaces, dots, ...) are left out.</summary>
     public IEnumerable<string> Slots() => System.IO.Directory.Exists(directory)
-        ? System.IO.Directory.EnumerateFiles(directory, "*.json").Select(f => System.IO.Path.GetFileNameWithoutExtension(f)).Order()
+        ? System.IO.Directory.EnumerateFiles(directory, "*.json").Select(f => System.IO.Path.GetFileNameWithoutExtension(f)).Where(ValidSlot).Order()
         : [];
 }
