@@ -25,6 +25,10 @@ public sealed record EngineConfig
     /// <summary>Overrides the bundled default font (a .ttf path, relative to the engine folder). Games can still replace it.</summary>
     public string? Font { get; init; }
     public float Deadzone { get; init; } = 0.2f;
+    /// <summary>Discover mode checks GitHub for a newer Motorwerk release and shows a link to it. False turns it off.</summary>
+    public bool CheckForUpdates { get; init; } = true;
+    /// <summary>The GitHub repository ("owner/name") whose latest release the update check looks at.</summary>
+    public string UpdateRepo { get; init; } = "lbrunjes/Motorwerk";
     public bool QuitOnEscape { get; init; }
 
     public static EngineConfig Load(string path)

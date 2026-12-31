@@ -5,7 +5,6 @@
   "rounds": 5,
   "edges": 0,                 // 0 = open (shells fly off), 1 = wrap round, 2 = rubber walls, 3 = random each round
   "wind": 2,                  // 0 = no wind, 1 = changes each round, 2 = changes each shot
-  "cpuLevel": 1,              // 0 = easy (fires at random), 1 = normal, 2 = hard
 
   // Speeds are pixels per second, angles degrees. Power runs from 0 to 1000.
   "tuning": {
@@ -17,8 +16,12 @@
     "TankHealth": 100,
     "AimSpeed": 50,           // degrees per second while an aim button is held
     "PowerSpeed": 250,        // power per second while a power button is held
+    "StartPower": 200,        // every tank's power at the start of a round
+    "WiperReach": 26,         // turning the barrel clears dirt this far from where it turns (0 = off)
     "SafeFall": 24,           // tanks can drop this far without harm...
     "FallDamage": 0.5,        // ...then lose this much health per pixel
+    "ParachutePrice": 300,    // a parachute opens by itself on a fall that would hurt, and is then used up
+    "ParachuteSpeed": 90,     // how fast a tank drifts down under one
     "StartMoney": 1000,
     "RoundMoney": 400,        // everyone gets this after each round
     "KillBonus": 1000,        // paid for each enemy tank you blow up
@@ -32,6 +35,8 @@
 
   // To change the weapons, add a "weapons" list here. Each entry looks like:
   // { "Name": "Heavy Shell", "Price": 400, "Bundle": 3, "Radius": 46, "Damage": 55,
-  //   "Shots": 1, "Spread": 0, "Dirt": false, "Color": "#ffb347" }
+  //   "Shots": 1, "Spread": 0, "Dirt": false, "Color": "#ffb347", "Bounces": 0, "Split": 0, "Bomblets": 0 }
+  // Bounces: hops off the ground that many times first. Split: breaks into that many at the top of its flight,
+  // Spread degrees apart. Bomblets: throws that many small bombs up when it goes off.
   // The first weapon should have a Price of 0: that one is free and never runs out.
 }

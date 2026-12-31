@@ -23,6 +23,9 @@ public sealed class Engine
     /// <summary>Writes to the engine log (logs/motorwerk.log), tagged with the game's name.</summary>
     public Logger Log { get; init; } = new("game");
 
+    /// <summary>Opens a web page in the player's browser (set by the platform; null where it can't). For the engine's own screens.</summary>
+    internal Action<string>? OpenUrl { get; init; }
+
     /// <summary>The game the discover-mode list picked, started once the list closes.</summary>
     internal string? NextGame { get; private set; }
     public Vector2 ScreenSize => new(Config.Width, Config.Height);

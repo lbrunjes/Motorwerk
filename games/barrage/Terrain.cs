@@ -83,6 +83,50 @@ public sealed class Terrain
         }
     }
 
+    /// <summary>
+    /// The barrel as a windscreen wiper: clears the earth in the wedge of a circle (centre <paramref name="pivot"/>,
+    /// radius <paramref name="reach"/>) that the barrel swept through turning from one angle to the other (degrees,
+    /// 0 = right, 90 = up). As with digging, the earth above slides down into the gap, so sweeping back and forth wears
+    /// a pile away. Returns whether any earth was cleared.
+    /// </summary>
+    public bool Sweep(Vector2 pivot, float reach, float fromAngle, float toAngle)
+    {
+        const float barrelHalfWidth = 2;
+        // the wedge is never more than half a circle, so it's convex: in each column it covers one stretch of y
+        var spans = new Dictionary<int, (float Top, float Bottom)>();
+        var low = Math.Min(fromAngle, toAngle);
+        var high = Math.Max(fromAngle, toAngle);
+        var steps = Math.Max(1, (int)MathF.Ceiling((high - low) / 2));
+        for (var i = 0; i <= steps; i++)
+        {
+            var radians = (low + (high - low) * i / steps) * MathF.PI / 180;
+            var dir = new Vector2(MathF.Cos(radians), -MathF.Sin(radians));
+            for (var d = 0f; d <= reach; d++)
+            {
+                var p = pivot + dir * d;
+                var c = (int)MathF.Floor(p.X / ColumnWidth);
+                if (c < 0 || c >= Top.Length)
+                {
+                    continue;
+                }
+                spans[c] = spans.TryGetValue(c, out var s)
+                    ? (Math.Min(s.Top, p.Y - barrelHalfWidth), Math.Max(s.Bottom, p.Y + barrelHalfWidth))
+                    : (p.Y - barrelHalfWidth, p.Y + barrelHalfWidth);
+            }
+        }
+        var cleared = false;
+        foreach (var (c, span) in spans)
+        {
+            var removed = Math.Max(0, Math.Min(span.Bottom, Bottom) - Math.Max(span.Top, Top[c]));
+            if (removed > 0)
+            {
+                Top[c] = Math.Min(Bottom, Top[c] + removed);
+                cleared = true;
+            }
+        }
+        return cleared;
+    }
+
     public void Draw(IRenderer r)
     {
         for (var c = 0; c < Top.Length; c++)

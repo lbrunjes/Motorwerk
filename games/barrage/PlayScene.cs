@@ -3,8 +3,11 @@ using Motorwerk;
 
 namespace Barrage;
 
-/// <summary>A tank on the field. Pos is the middle of its treads. Angle is degrees (0 = right, 90 = up), power 0-1000.</summary>
-record Tank(int Seat, Vector2 Pos, float Health, float Angle, float Power, int Weapon, int LastHitBy = -1, float? FallFrom = null, float Vy = 0);
+/// <summary>
+/// A tank on the field. Pos is the middle of its treads. Angle is degrees (0 = right, 90 = up), power 0-1000.
+/// Chute is true while it drifts down under a parachute.
+/// </summary>
+record Tank(int Seat, Vector2 Pos, float Health, float Angle, float Power, int Weapon, int LastHitBy = -1, float? FallFrom = null, float Vy = 0, bool Chute = false);
 
 /// <summary>A shell in the air. Ghost shells (fired at exactly the ghost power) pass through the ground. Trail is which trail of the round it draws.</summary>
 record Shell(int Owner, Weapon Weapon, Vector2 Pos, Vector2 Vel, int Trail, bool Ghost, float Age = 0);
@@ -24,6 +27,10 @@ sealed class PlayScene(Match match) : Scene
     const float TankHalfWidth = 16;
     const float SettleSeconds = 0.35f;
     const float TrailSpacing = 6;
+    /// <summary>The shortest time between two aim (or two power) sounds while a button is held.</summary>
+    const float AdjustSoundGap = 0.07f;
+    /// <summary>A bouncing shell that comes off the ground slower than this goes off instead.</summary>
+    const float MinBounceSpeed = 60;
 
     readonly Random random = new();
     readonly Dictionary<string, float> holds = [];
@@ -44,6 +51,9 @@ sealed class PlayScene(Match match) : Scene
     float quitTimer;
     float cpuTimer;
     float time;
+    double aimSoundAt;
+    double powerSoundAt;
+    double wipeSoundAt;
     CpuPlan? plan;
     string banner = "";
 
@@ -72,7 +82,7 @@ sealed class PlayScene(Match match) : Scene
                 new Vector2(x, terrain.HeightAt(x)),
                 tune.TankHealth,
                 x < screen.X / 2 ? 60 : 120,
-                500,
+                tune.StartPower,
                 0));
         }
 
@@ -183,12 +193,15 @@ sealed class PlayScene(Match match) : Scene
             cpuTimer += f.Dt;
             var t = Math.Min(1, cpuTimer / tune.CpuThinkSeconds);
             var eased = t * t * (3 - 2 * t);
-            tank = tank with
+            var moved = tank with
             {
                 Angle = p.FromAngle + (p.Angle - p.FromAngle) * eased,
                 Power = p.FromPower + (p.Power - p.FromPower) * eased,
                 Weapon = p.Weapon,
             };
+            AdjustSounds(tank, moved, f.Time);
+            Wipe(tank, moved, f.Time);
+            tank = moved;
             w.Set(entity, tank);
             if (t >= 1)
             {
@@ -215,12 +228,15 @@ sealed class PlayScene(Match match) : Scene
                 .First(i => player.Count(match.Weapons[i]) > 0);
             Sounds.Play(f.Engine, Sfx.Tick, 0.6f);
         }
-        tank = tank with
+        var adjusted = tank with
         {
             Angle = Math.Clamp(angle, 0, 180),
             Power = Math.Clamp(power, 0, MaxPower(tank)),
             Weapon = weapon,
         };
+        AdjustSounds(tank, adjusted, f.Time);
+        Wipe(tank, adjusted, f.Time);
+        tank = adjusted;
         w.Set(entity, tank);
 
         var bothHeld = actions.Held("fire_left", input) && actions.Held("fire_right", input);
@@ -228,6 +244,39 @@ sealed class PlayScene(Match match) : Scene
         if (bothHeld && justPressed)
         {
             Fire(tank, player);
+        }
+    }
+
+    /// <summary>A turret whirr while the angle changes and a blip while the power changes, spaced out while a button is held.</summary>
+    void AdjustSounds(Tank before, Tank after, double now)
+    {
+        if (MathF.Abs(after.Angle - before.Angle) > 0.01f && now - aimSoundAt >= AdjustSoundGap)
+        {
+            Sounds.Play(engine, Sfx.Aim, 0.35f);
+            aimSoundAt = now;
+        }
+        if (MathF.Abs(after.Power - before.Power) > 0.01f && now - powerSoundAt >= AdjustSoundGap)
+        {
+            Sounds.Play(engine, Sfx.Power, 0.3f);
+            powerSoundAt = now;
+        }
+    }
+
+    /// <summary>
+    /// Turning the barrel wipes it through the earth like a windscreen wiper, clearing the dirt it sweeps through, so a
+    /// tank buried by a dirt bomb can dig its way out. A soft scrape plays while it's clearing something.
+    /// </summary>
+    void Wipe(Tank before, Tank after, double now)
+    {
+        if (tune.WiperReach <= 0 || MathF.Abs(after.Angle - before.Angle) < 0.01f)
+        {
+            return;
+        }
+        var pivot = after.Pos + new Vector2(0, -14); // where the barrel turns, as in Art.DrawTank
+        if (terrain.Sweep(pivot, tune.WiperReach, before.Angle, after.Angle) && now - wipeSoundAt >= 0.15)
+        {
+            Sounds.Play(engine, Sfx.Dirt, 0.25f);
+            wipeSoundAt = now;
         }
     }
 
@@ -282,10 +331,31 @@ sealed class PlayScene(Match match) : Scene
             var hitTank = Tanks().Any(t =>
                 (t.Tank.Seat != shell.Owner || shell.Age > 0.25f) &&
                 new RectF(t.Tank.Pos.X - TankHalfWidth, t.Tank.Pos.Y - 18, TankHalfWidth * 2, 18).Contains(pos));
-            if (hitTank || (!shell.Ghost && terrain.Solid(pos)))
+            var hitGround = !shell.Ghost && terrain.Solid(pos);
+            // a bouncer hops back up off the ground (from where it was, still in the air) until its bounces run out
+            if (hitGround && !hitTank && shell.Weapon.Bounces > 0 && MathF.Abs(vel.Y) * 0.6f >= MinBounceSpeed && !terrain.Solid(shell.Pos))
+            {
+                Sounds.Play(f.Engine, Sfx.Bounce, 0.6f);
+                w.Set(e, shell with
+                {
+                    Vel = new Vector2(vel.X * 0.75f, -MathF.Abs(vel.Y) * 0.6f),
+                    Weapon = shell.Weapon with { Bounces = shell.Weapon.Bounces - 1 },
+                    Age = shell.Age + f.Dt,
+                });
+                continue;
+            }
+            if (hitTank || hitGround)
             {
                 w.Destroy(e);
                 Explode(pos, shell.Weapon.Radius, shell.Weapon.Damage, shell.Weapon.Dirt, shell.Owner, Color.Hex(shell.Weapon.Color));
+                ThrowBomblets(shell, pos);
+                continue;
+            }
+            // a splitter breaks up at the top of its flight, when it stops rising
+            if (shell.Weapon.Split > 0 && shell.Vel.Y < 0 && vel.Y >= 0)
+            {
+                w.Destroy(e);
+                SplitShell(shell, pos, vel);
                 continue;
             }
             w.Set(e, shell with
@@ -294,7 +364,7 @@ sealed class PlayScene(Match match) : Scene
                 Vel = vel,
                 Age = shell.Age + f.Dt,
             });
-            if (shell.Trail < trails.Count)
+            if (shell.Trail >= 0 && shell.Trail < trails.Count)
             {
                 var path = trails[shell.Trail].Path;
                 if (Vector2.Distance(path[^1], pos) >= TrailSpacing)
@@ -302,6 +372,45 @@ sealed class PlayScene(Match match) : Scene
                     path.Add(pos);
                 }
             }
+        }
+    }
+
+    /// <summary>Breaks a shell into its Split pieces, fanned out around the way it was going, each leaving its own trail.</summary>
+    void SplitShell(Shell shell, Vector2 pos, Vector2 vel)
+    {
+        Sounds.Play(engine, Sfx.Split, 0.6f);
+        var pieces = shell.Weapon.Split;
+        var heading = MathF.Atan2(vel.Y, vel.X);
+        var speed = vel.Length();
+        for (var i = 0; i < pieces; i++)
+        {
+            var turn = (i - (pieces - 1) / 2f) * shell.Weapon.Spread * MathF.PI / 180;
+            trails.Add((shell.Owner, volley, [pos]));
+            World.Create(shell with
+            {
+                Weapon = shell.Weapon with { Split = 0 },
+                Pos = pos,
+                Vel = new Vector2(MathF.Cos(heading + turn), MathF.Sin(heading + turn)) * speed,
+                Trail = trails.Count - 1,
+            });
+        }
+    }
+
+    /// <summary>Throws a weapon's bomblets up out of its blast: smaller, weaker bombs that leave no trail.</summary>
+    void ThrowBomblets(Shell shell, Vector2 pos)
+    {
+        var bomblet = shell.Weapon with
+        {
+            Bomblets = 0,
+            Bounces = 0,
+            Radius = shell.Weapon.Radius * 0.6f,
+            Damage = shell.Weapon.Damage * 0.5f,
+        };
+        for (var i = 0; i < shell.Weapon.Bomblets; i++)
+        {
+            var angle = (40 + random.NextSingle() * 100) * MathF.PI / 180;
+            var speed = 250 + random.NextSingle() * 250;
+            World.Create(new Shell(shell.Owner, bomblet, pos - new Vector2(0, 6), new Vector2(MathF.Cos(angle), -MathF.Sin(angle)) * speed, -1, false));
         }
     }
 
@@ -359,7 +468,16 @@ sealed class PlayScene(Match match) : Scene
                 continue;
             }
             var from = tank.FallFrom ?? tank.Pos.Y;
-            var vy = tank.Vy + tune.Gravity * f.Dt;
+            // once a fall gets long enough to hurt, a parachute opens if the player has one (and it's used up)
+            var chute = tank.Chute;
+            var owner = Player(tank.Seat);
+            if (!chute && ground - from > tune.SafeFall && tank.Pos.Y - from > tune.SafeFall / 2 && owner.Parachutes > 0)
+            {
+                match.Update(owner with { Parachutes = owner.Parachutes - 1 });
+                Sounds.Play(f.Engine, Sfx.Chute, 0.7f);
+                chute = true;
+            }
+            var vy = chute ? Math.Min(tank.Vy + tune.Gravity * f.Dt, tune.ParachuteSpeed) : tank.Vy + tune.Gravity * f.Dt;
             var y = tank.Pos.Y + vy * f.Dt;
             if (y < ground)
             {
@@ -368,11 +486,12 @@ sealed class PlayScene(Match match) : Scene
                     Pos = tank.Pos with { Y = y },
                     Vy = vy,
                     FallFrom = from,
+                    Chute = chute,
                 });
                 continue;
             }
             var fall = ground - from;
-            if (fall > tune.SafeFall)
+            if (fall > tune.SafeFall && !chute)
             {
                 Sounds.Play(f.Engine, Sfx.Land, 0.7f);
             }
@@ -381,7 +500,8 @@ sealed class PlayScene(Match match) : Scene
                 Pos = tank.Pos with { Y = ground },
                 Vy = 0,
                 FallFrom = null,
-                Health = tank.Health - Math.Max(0, fall - tune.SafeFall) * tune.FallDamage,
+                Chute = false,
+                Health = chute ? tank.Health : tank.Health - Math.Max(0, fall - tune.SafeFall) * tune.FallDamage,
             });
         }
     }
@@ -472,7 +592,7 @@ sealed class PlayScene(Match match) : Scene
     {
         var maxPower = MaxPower(me);
         var owned = Enumerable.Range(0, match.Weapons.Length).Where(i => player.Count(match.Weapons[i]) > 0).ToList();
-        var level = match.Options.Cpu;
+        var level = player.Level;
         if (level == CpuLevel.Easy)
         {
             return new CpuPlan(me.Angle, me.Power, random.NextSingle() * 180, random.NextSingle() * maxPower, owned[random.Next(owned.Count)]);
@@ -588,7 +708,11 @@ sealed class PlayScene(Match match) : Scene
     void DrawTank(IRenderer r, Tank tank, Commander player, bool active)
     {
         var p = tank.Pos;
-        Art.DrawTank(r, p, tank.Angle, player.Color);
+        if (tank.Chute)
+        {
+            Art.DrawParachute(r, p, player.Color);
+        }
+        Art.DrawTank(r, p, tank.Angle, player.Color, player.Style);
 
         var health = Math.Clamp(tank.Health / tune.TankHealth, 0, 1);
         r.FillRect(new RectF(p.X - 16, p.Y - 30, 32, 4), Color.Black with { A = 160 });
@@ -625,7 +749,8 @@ sealed class PlayScene(Match match) : Scene
             r.DrawText($"Power {MathF.Round(tank.Power):0}", new(360, 8), Color.White, 22);
             r.DrawText(max < 1000 ? $"max {max:0}" : "max 1000", new(360, 34), max < 1000 ? Color.Hex("#ff9a9a") : Color.Gray, 14);
             r.DrawText($"{weapon.Name} ({count})", new(530, 18), Color.Hex(weapon.Color), 22);
-            r.DrawText($"${player.Money}", new(830, 18), Color.Gold, 22);
+            r.DrawText($"${player.Money}", new(830, 8), Color.Gold, 22);
+            r.DrawText($"parachutes {player.Parachutes}", new(830, 34), player.Parachutes > 0 ? Color.White : Color.Gray, 14);
         }
         var arrow = wind switch
         {

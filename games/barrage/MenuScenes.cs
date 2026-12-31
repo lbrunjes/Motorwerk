@@ -50,7 +50,7 @@ sealed class TitleScene : Scene
     readonly Random random = new();
     readonly List<Vector2> trail = [];
     Noise hills;
-    (float X, Color Color)[] tanks = [];
+    (float X, Color Color, TankStyle Style)[] tanks = [];
     Vector2? shell;
     Vector2 velocity;
     int shooter;
@@ -64,7 +64,9 @@ sealed class TitleScene : Scene
         var screen = engine.ScreenSize;
         var sky = Sky.Generate(random.Next(), screen);
         hills = new Noise(random.Next());
-        tanks = [(150, BarrageGame.PlayerColors[0]), (screen.X - 150, BarrageGame.PlayerColors[1])];
+        var styles = Enum.GetValues<TankStyle>();
+        tanks = [(150, BarrageGame.PlayerColors[0], styles[random.Next(styles.Length)]),
+            (screen.X - 150, BarrageGame.PlayerColors[1], styles[random.Next(styles.Length)])];
 
         Updates.Add(Animate);
         Draws.Insert(0, (_, r) =>
@@ -92,7 +94,7 @@ sealed class TitleScene : Scene
             }
             for (var i = 0; i < tanks.Length; i++)
             {
-                Art.DrawTank(r, new(tanks[i].X, Ground(tanks[i].X)), BarrelAngle(i), tanks[i].Color, TankScale);
+                Art.DrawTank(r, new(tanks[i].X, Ground(tanks[i].X)), BarrelAngle(i), tanks[i].Color, tanks[i].Style, TankScale);
             }
         });
 
@@ -193,6 +195,15 @@ sealed class ShopScene(Match match, int seat) : Scene
     {
         var random = new Random();
         var player = cpu;
+        // a CPU without a parachute buys one about half the time
+        if (player.Parachutes == 0 && player.Money >= match.Tune.ParachutePrice && random.NextSingle() < 0.5f)
+        {
+            player = player with
+            {
+                Money = player.Money - match.Tune.ParachutePrice,
+                Parachutes = 1,
+            };
+        }
         while (random.NextSingle() < 0.85f)
         {
             var affordable = match.Weapons.Where(w => !w.Unlimited && !w.Dirt && w.Price <= player.Money).ToList();
@@ -212,6 +223,7 @@ sealed class ShopScene(Match match, int seat) : Scene
     };
 
     Entity wallet;
+    Entity parachute;
     readonly List<(Entity Button, Weapon Weapon)> buttons = [];
 
     Commander Me => match.Players[seat];
@@ -224,24 +236,60 @@ sealed class ShopScene(Match match, int seat) : Scene
         Menu.Centered(this, engine, $"{Me.Name}, it's your turn to shop", 104, Me.Color, 30);
         wallet = World.Create(new Transform(new(0, 146)), new Label("", Color.Gold, 26));
 
-        var y = 200f;
-        foreach (var weapon in match.Weapons.Where(w => !w.Unlimited))
+        // the rows squeeze together when there are many weapons, so the list always fits above the hints
+        var forSale = match.Weapons.Where(w => !w.Unlimited).ToList();
+        var step = Math.Min(60f, 400f / (forSale.Count + 1));
+        var y = 186f;
+        foreach (var weapon in forSale)
         {
-            var button = World.Create(new Transform(new(250, y)), new Button("", new(520, 50), e => Purchase(e, weapon)));
+            var button = World.Create(new Transform(new(250, y)), new Button("", new(520, step - 8), e => Purchase(e, weapon)));
             buttons.Add((button, weapon));
-            var stats = weapon.Dirt ? "piles up dirt" : $"blast {weapon.Radius:0}   damage {weapon.Damage:0}{(weapon.Shots > 1 ? $"   x{weapon.Shots} shots" : "")}";
-            World.Create(new Transform(new(790, y + 14)), new Label(stats, Color.Hex(weapon.Color), 20));
-            y += 60;
+            World.Create(new Transform(new(790, y + (step - 8) / 2 - 11)), new Label(Stats(weapon), Color.Hex(weapon.Color), 20));
+            y += step;
         }
-        var done = World.Create(new Transform(new(250, y + 16)), new Button("Done shopping", new(520, 52), e =>
+        parachute = World.Create(new Transform(new(250, y)), new Button("", new(520, step - 8), BuyParachute));
+        World.Create(new Transform(new(790, y + (step - 8) / 2 - 11)), new Label("one use: stops one fall hurting you", Color.White, 20));
+        y += step;
+        var done = World.Create(new Transform(new(250, y + 8)), new Button("Done shopping", new(520, 46), e =>
         {
             Sounds.Play(e, Sfx.Click, 0.6f);
             Next(e, match, seat + 1);
         }));
         World.Res<UiState>().Focused = buttons.Count > 0 ? buttons[0].Button : done;
 
-        Menu.Centered(this, engine, "Choose with {ui_up} {ui_down}, buy with {ui_confirm}", 640, Color.White, 20);
-        Menu.BackTwiceToTitle(this, engine, 676);
+        Menu.Centered(this, engine, "Choose with {ui_up} {ui_down}, buy with {ui_confirm}", 662, Color.White, 20);
+        Menu.BackTwiceToTitle(this, engine, 690);
+        Refresh(engine);
+    }
+
+    /// <summary>What a weapon does, in a few words, for the shop.</summary>
+    static string Stats(Weapon weapon)
+    {
+        if (weapon.Dirt)
+        {
+            return "piles up dirt";
+        }
+        var extra = weapon.Shots > 1 ? $"   x{weapon.Shots} shots"
+            : weapon.Bounces > 0 ? $"   bounces {weapon.Bounces}x"
+            : weapon.Split > 0 ? $"   splits in {weapon.Split}"
+            : weapon.Bomblets > 0 ? $"   +{weapon.Bomblets} bomblets"
+            : "";
+        return $"blast {weapon.Radius:0}   damage {weapon.Damage:0}{extra}";
+    }
+
+    void BuyParachute(Engine engine)
+    {
+        if (Me.Money < match.Tune.ParachutePrice)
+        {
+            Sounds.Play(engine, Sfx.Denied, 0.6f);
+            return;
+        }
+        Sounds.Play(engine, Sfx.Buy, 0.6f);
+        match.Update(Me with
+        {
+            Money = Me.Money - match.Tune.ParachutePrice,
+            Parachutes = Me.Parachutes + 1,
+        });
         Refresh(engine);
     }
 
@@ -268,6 +316,9 @@ sealed class ShopScene(Match match, int seat) : Scene
             var label = $"{weapon.Name} x{weapon.Bundle}  -  ${weapon.Price}   [have {Me.Count(weapon)}]{afford}";
             World.Set(button, World.Get<Button>(button) with { Text = label });
         }
+        var price = match.Tune.ParachutePrice;
+        var dear = Me.Money >= price ? "" : "  (too dear)";
+        World.Set(parachute, World.Get<Button>(parachute) with { Text = $"Parachute x1  -  ${price}   [have {Me.Parachutes}]{dear}" });
     }
 }
 

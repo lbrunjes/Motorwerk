@@ -23,6 +23,10 @@ public static class SdlPlatform
     /// and swap to the new version when the player presses F5 or clicks the "new version ready" banner.</param>
     public static int Run(EngineConfig config, string? gamePath, string root, bool hotReload = false)
     {
+        // Windows: XInput only has 4 slots, and SDL's DirectInput driver skips XInput-capable pads, so with the defaults
+        // Xbox-style pads 5-8 are missing or drop in and out. The RawInput driver handles any number of them (it still
+        // reads XInput for triggers and the guide button). Environment variables of the same name still win.
+        SDL.SetHint(SDL.Hints.JoystickRawinput, "1");
         if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Gamepad | SDL.InitFlags.Events))
             throw new InvalidOperationException($"SDL_Init failed: {SDL.GetError()}");
         if (!TTF.Init()) Log.Warn($"SDL_ttf failed, using the pixel font: {SDL.GetError()}");
@@ -49,6 +53,20 @@ public static class SdlPlatform
         // Disposed explicitly below, before SDL shuts down: native handles must not outlive TTF/SDL.
         var renderer = new SdlRenderer(ren, font);
         var audio = SdlAudio.Open();
+        // Extra controller mappings (the SDL_GameControllerDB format), for pads SDL doesn't know, from beside Motorwerk.
+        var mappings = Path.Combine(root, "gamecontrollerdb.txt");
+        if (File.Exists(mappings))
+        {
+            var count = SDL.AddGamepadMappingsFromFile(mappings);
+            if (count < 0)
+            {
+                Log.Warn($"Couldn't read controller mappings from {mappings}: {SDL.GetError()}");
+            }
+            else
+            {
+                Log.Info($"Controller mappings: {count} from {mappings}");
+            }
+        }
         var pads = new (nint Handle, uint Id)[InputState.MaxPads];
         var padNames = new string[InputState.MaxPads];
 
@@ -118,7 +136,16 @@ public static class SdlPlatform
                     picking ? null : assets.GameFile("config.json") is { } defaults ? System.Text.Encoding.UTF8.GetString(defaults) : null),
                 SaveStore.ForGame(loaded.Game.Name),
                 audio)
-            { Log = new(loaded.Game.Name) };
+            {
+                Log = new(loaded.Game.Name),
+                OpenUrl = url =>
+                {
+                    if (!SDL.OpenURL(url))
+                    {
+                        Log.Warn($"Couldn't open {url}: {SDL.GetError()}");
+                    }
+                },
+            };
             var input = engine.Input;
             for (var i = 0; i < pads.Length; i++)
                 (input.Pads[i].Connected, input.Pads[i].Name) = (pads[i].Handle != 0, padNames[i] ?? "");
@@ -157,11 +184,39 @@ public static class SdlPlatform
                         case SDL.EventType.MouseWheel:
                             input.MouseWheel += ev.Wheel.Direction == SDL.MouseWheelDirection.Flipped ? -ev.Wheel.Y : ev.Wheel.Y;
                             break;
+                        case SDL.EventType.JoystickAdded:
+                            if (!SDL.IsGamepad(ev.JDevice.Which))
+                            {
+                                var guid = new byte[33];
+                                SDL.GUIDToString(SDL.GetJoystickGUIDForID(ev.JDevice.Which), guid, guid.Length);
+                                Log.Warn($"Controller \"{SDL.GetJoystickNameForID(ev.JDevice.Which)}\" has no gamepad mapping, so it can't be used. "
+                                    + $"Add a line for GUID {System.Text.Encoding.ASCII.GetString(guid).TrimEnd('\0')} to gamecontrollerdb.txt beside Motorwerk.");
+                            }
+                            break;
                         case SDL.EventType.GamepadAdded:
-                            var slot = Array.FindIndex(pads, p => p.Handle == 0);
-                            if (slot < 0) break; // already 8 players
+                            // SDL can announce a pad twice (at start-up, or after a new mapping): keep the slot it has.
+                            if (Array.Exists(pads, p => p.Handle != 0 && p.Id == ev.GDevice.Which))
+                            {
+                                break;
+                            }
                             var handle = SDL.OpenGamepad(ev.GDevice.Which);
-                            if (handle == 0) break;
+                            if (handle == 0)
+                            {
+                                Log.Warn($"Couldn't open a controller: {SDL.GetError()}");
+                                break;
+                            }
+                            // Prefer the player number SDL gives the pad (the XInput slot, shown by the pad's light), so
+                            // pads keep their player when they reconnect; then tell the pad which player it is.
+                            var wanted = SDL.GetGamepadPlayerIndex(handle);
+                            var slot = wanted >= 0 && wanted < pads.Length && pads[wanted].Handle == 0 ? wanted
+                                : Array.FindIndex(pads, p => p.Handle == 0);
+                            if (slot < 0)
+                            {
+                                Log.Warn($"{SDL.GetGamepadName(handle)} ignored: already {pads.Length} players");
+                                SDL.CloseGamepad(handle);
+                                break;
+                            }
+                            SDL.SetGamepadPlayerIndex(handle, slot);
                             pads[slot] = (handle, ev.GDevice.Which);
                             padNames[slot] = SDL.GetGamepadName(handle) ?? "Gamepad";
                             (input.Pads[slot].Connected, input.Pads[slot].Name) = (true, padNames[slot]);

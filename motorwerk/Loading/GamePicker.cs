@@ -32,6 +32,7 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
         float left;
         bool confirming; // Play was pressed once on a game that isn't sandboxed
         Entity notice, play, moreAbove, moreBelow;
+        Task<Release?>? update;
         string message = "";
 
         public override void Enter(Engine engine)
@@ -109,6 +110,24 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
             }
             Layout(World);
 
+            // A newer Motorwerk on GitHub shows a notice in the top right corner, with a button that opens its page.
+            if (engine.Config.CheckForUpdates)
+            {
+                update = UpdateCheck.Newer(engine.Config.UpdateRepo);
+                Updates.Add((w, f) =>
+                {
+                    if (update is not { IsCompleted: true } done)
+                    {
+                        return;
+                    }
+                    update = null;
+                    if (done.Result is { } release)
+                    {
+                        ShowUpdate(f.Engine, release);
+                    }
+                });
+            }
+
             // Moving the focus (D-pad, stick, arrows or mouse wheel) onto a game highlights it, so A then starts that
             // game; the list scrolls to keep it in view.
             Updates.Add((w, f) =>
@@ -159,6 +178,22 @@ sealed class GamePicker(List<GameInfo> games, IReadOnlyList<string> folders, str
             w.Set(moreAbove, w.Get<Label>(moreAbove) with { Value = scroll > 0 ? $"▲ {scroll} more" : "" });
             var below = rows.Count - scroll - MaxShown;
             w.Set(moreBelow, w.Get<Label>(moreBelow) with { Value = below > 0 ? $"▼ {below} more" : "" });
+        }
+
+        /// <summary>The "new version" notice: what's out, the link to it, and a button that opens the link.</summary>
+        void ShowUpdate(Engine engine, Release release)
+        {
+            var screen = engine.ScreenSize;
+            var text = $"Motorwerk {release.Tag} is out (you have {Log.EngineVersion})";
+            var link = release.Url;
+            var right = screen.X - 40;
+            var linkX = right - engine.Renderer.MeasureText(link, 14).X;
+            World.Create(new Transform(new(right - engine.Renderer.MeasureText(text, 18).X, 20)), new Label(text, Good, 18));
+            World.Create(new Transform(new(linkX, 52)), new Label(link, Color.Gray, 14));
+            if (engine.OpenUrl is { } open)
+            {
+                World.Create(new Transform(new(linkX - 12 - 150, 44)), new Button("Download", new(150, 32), _ => open(link)));
+            }
         }
 
         /// <summary>Sandboxed games start straight away; others need a second press, after a warning.</summary>

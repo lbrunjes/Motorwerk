@@ -28,10 +28,10 @@ API, the sandbox rules, and how to build, run and check a game headless. this sh
 ## Running
 ```sh
 dotnet build                                   # builds engine, host and demo (demo copies into the host folder)
-dotnet run --project motorwerk.host            # runs game.dll
+dotnet run --project motorwerk.host            # lists the games found (runs it directly if there is only one)
 dotnet run --project motorwerk.host -- demo/demo.csproj   # compiles the game's sources with Roslyn and runs them
 dotnet run --project motorwerk.host -- demo/demo.csproj --hot-reload   # rebuilds when you save; F5 swaps
-dotnet run --project motorwerk.host -- --discover          # lists the games found and runs the one you pick
+dotnet run --project motorwerk.host -- --discover          # always lists the games, even when there is only one
 dotnet test
 scripts/publish.sh                             # every platform, every game, zipped (or: scripts\publish.ps1)
 scripts/publish.sh linux-x64                   # just one platform
@@ -71,7 +71,9 @@ memory until Motorwerk exits.
 
 To redraw the Motorwerk logo, run `python3 scripts/make-icon.py`. To redraw the controller button icons, run `python3 scripts/make-pad-icons.py`.
 
-**Discover mode** (`--discover`, or when the configured game isn't there) lists every game `.dll` in the
+**Discover mode** is what Motorwerk starts in when no game is named on the command line or as `"game"` in
+`motorwerk.json` (the default `game.dll` doesn't count), unless it finds only one game: then it runs that one. `--discover`
+always shows it, and so does a named game that can't be found. It lists every game `.dll` in the
 engine folder and in `games/` (`"gamesFolder"` in `motorwerk.json`), one subfolder deep, e.g.
 `games/rocket/rocket.dll` with `games/rocket/rocket.zip`. The list shows each game's title, version, author and
 description, read from the dll itself without loading it. These come from the game's `.csproj` `<AssemblyTitle>`,
@@ -86,6 +88,12 @@ that isn't sandboxed shows a warning first and needs a second press (**Run anywa
 (command line or `motorwerk.json`) still run, with a warning in the log. .NET can't isolate code inside one
 process, so this is a code inspection, not an OS-level sandbox: it stops games reaching files or the network
 through ordinary C#, but deliberately crafted IL exploiting a runtime bug could still get past it.
+
+**Updates:** discover mode asks GitHub (in the background, once per run) for the latest Motorwerk release. If it is
+newer than the running engine, the top right corner says so, with the release's link and a **Download** button
+that opens it in the browser. Being offline just means no notice. Turn it off with `"checkForUpdates": false` in
+`motorwerk.json`; `"updateRepo"` says which repository to look at (default `lbrunjes/Motorwerk`). The request sends
+nothing but a `Motorwerk/<version>` User-Agent. Games can't use the update check, so it isn't a way round the sandbox.
 
 **Signatures:** discover mode shows each game's Authenticode signature (what Windows `signtool` adds):
 *Signed by X* (trusted), *Signed by X, not trusted* (e.g. self-signed), *Bad signature* (the file was changed
@@ -166,6 +174,10 @@ public class MyGame : IGame
 - **ECS** – `World.Create(components...)`, `Get/Set/Has/Remove`, `Query<A,B,C>()`, `Res<T>()` for per-world singletons. Components are records; change them with `with`.
 - **Scenes** – `Scene` holds a world plus update/draw system lists (built-ins included by default). `Scenes.Switch/Push/Pop`.
 - **Input** – keyboard, mouse, typed text and 8 hot-pluggable gamepads. Player 0 is the keyboard + pad 1, player N is pad N+1.
+  A pad keeps the player number its light shows (the XInput slot on Windows) when that's free, so it gets the same
+  player back after it reconnects. On Windows the RawInput driver is on, so more than four Xbox-style pads work (XInput
+  alone stops at four). A controller SDL doesn't recognise is logged with its GUID: add a mapping line for it to
+  `gamecontrollerdb.txt` beside Motorwerk (the [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) format).
 - **Actions** – name every input so players can rebind it: `Actions.Bind("jump", "Space", "Pad.South", "Pad.LeftY-")` sets defaults, then
   `Actions.Pressed("jump", player)`, `Value(...)` (0–1, analog for sticks), `Direction(player, "left", "right", "up", "down")` and `PressedByAnyone(...)`.
   For a controls menu, `Actions.Capture(player)` returns the key/button/stick just pressed and `Rebind(player, action, bindings)` changes one player.
