@@ -4,17 +4,18 @@ using Motorwerk;
 namespace Barrage;
 
 /// <summary>
-/// Setting up a match: the rules along the top, then one row per tank with its player's name, colour and whether
-/// the computer plays it. Everything is remembered for next time.
+/// Setting up a match: the rules along the top, then one row per tank with its player's name, colour, the look of
+/// the tank, and whether the computer plays it (and how well). Everything is remembered for next time.
 /// </summary>
 sealed class SetupScene : Scene
 {
     const int MaxSeats = 8;
     const float RowTop = 206;
     const float RowHeight = 48;
+    const float PreviewX = 770;
 
     List<SeatSetup> seats = [];
-    readonly List<(Entity Number, Entity Name, Entity Color, Entity Swatch, Entity Kind)> rows = [];
+    readonly List<(Entity Number, Entity Name, Entity Color, Entity Style, Entity Kind, Entity? Level)> rows = [];
     int tanks;
 
     public override void Enter(Engine engine)
@@ -25,7 +26,6 @@ sealed class SetupScene : Scene
         var rounds = Math.Clamp(settings.Get("rounds", 5), 1, 10);
         var edges = Math.Clamp(settings.Get("edges", 0), 0, 3);
         var wind = Math.Clamp(settings.Get("wind", 2), 0, 2);
-        var level = Math.Clamp(settings.Get("cpuLevel", 1), 0, 2);
         seats = LoadSeats(settings.Get<List<SeatSetup>>("seats", []));
 
         Menu.Centered(this, engine, "NEW GAME", 18, Color.Hex("#ff9a3c"), 44);
@@ -43,12 +43,9 @@ sealed class SetupScene : Scene
         World.Create(new Transform(new(850, 84)), new Dropdown(
             ["Edges: open (shells fly off)", "Edges: wrap round", "Edges: rubber walls", "Edges: random each round"],
             size, edges, (_, i) => edges = i));
-        World.Create(new Transform(new(250, 136)), new Dropdown(
+        World.Create(new Transform(new(450, 136)), new Dropdown(
             ["Wind: none", "Wind: changes each round", "Wind: changes each shot"],
             size, wind, (_, i) => wind = i));
-        World.Create(new Transform(new(650, 136)), new Dropdown(
-            ["CPU: easy (fires at random)", "CPU: normal", "CPU: hard"],
-            size, level, (_, i) => level = i));
 
         var start = World.Create(new Transform(new(330, 612)), new Button("Start", new(300, 52), e =>
         {
@@ -59,9 +56,8 @@ sealed class SetupScene : Scene
             settings.Set("rounds", rounds);
             settings.Set("edges", edges);
             settings.Set("wind", wind);
-            settings.Set("cpuLevel", level);
             settings.Save();
-            var options = new MatchOptions([.. seats.Take(tanks)], rounds, (EdgeMode)edges, (WindMode)wind, (CpuLevel)level);
+            var options = new MatchOptions([.. seats.Take(tanks)], rounds, (EdgeMode)edges, (WindMode)wind);
             ShopScene.Next(e, Match.Start(e, options), 0);
         }));
         World.Create(new Transform(new(650, 612)), new Button("Back", new(300, 52), e =>
@@ -73,6 +69,14 @@ sealed class SetupScene : Scene
         Menu.Centered(this, engine, "Type names with the keyboard.   Move with {ui_up} {ui_down}, choose with {ui_confirm}.   {back} goes back.", 678, Color.Gray, 18);
 
         BuildRows();
+        // each tank as it will look, drawn under the widgets so an open dropdown list covers them
+        Draws.Insert(0, (_, r) =>
+        {
+            for (var i = 0; i < rows.Count; i++)
+            {
+                Art.DrawTank(r, new(PreviewX, RowTop + i * RowHeight + 38), 40, Color.Hex(seats[i].Color), seats[i].Style, 1.3f);
+            }
+        });
 
         Updates.Add((w, f) =>
         {
@@ -146,22 +150,59 @@ sealed class SetupScene : Scene
             World.Destroy(row.Number);
             World.Destroy(row.Name);
             World.Destroy(row.Color);
-            World.Destroy(row.Swatch);
+            World.Destroy(row.Style);
             World.Destroy(row.Kind);
+            if (row.Level is { } level)
+            {
+                World.Destroy(level);
+            }
         }
         rows.Clear();
         for (var i = 0; i < tanks; i++)
         {
             var seat = i;
             var y = RowTop + i * RowHeight;
-            var color = Color.Hex(seats[i].Color);
             rows.Add((
-                World.Create(new Transform(new(160, y + 8)), new Label($"{i + 1}", color, 24)),
-                World.Create(new Transform(new(200, y)), new TextInput(seats[i].Name, new(400, 42), DefaultName(i, seats[i].Cpu), 14)),
-                World.Create(new Transform(new(612, y)), new Button("Change color", new(200, 42), e => ChangeColor(e, seat))),
-                World.Create(new Transform(new(824, y + 3)), new Box(new(36, 36), color)),
-                World.Create(new Transform(new(872, y)), new Button(seats[i].Cpu ? "CPU" : "Human", new(200, 42), e => ToggleCpu(e, seat)))));
+                World.Create(new Transform(new(40, y + 8)), new Label($"{i + 1}", Color.Hex(seats[i].Color), 24)),
+                World.Create(new Transform(new(70, y)), new TextInput(seats[i].Name, new(320, 42), DefaultName(i, seats[i].Cpu), 14)),
+                World.Create(new Transform(new(402, y)), new Button("Color", new(140, 42), e => ChangeColor(e, seat))),
+                World.Create(new Transform(new(554, y)), new Button($"Tank: {seats[i].Style}", new(170, 42), e => ChangeStyle(e, seat))),
+                World.Create(new Transform(new(816, y)), new Button(seats[i].Cpu ? "CPU" : "Human", new(160, 42), e => ToggleCpu(e, seat))),
+                seats[i].Cpu ? LevelButton(seat) : null));
         }
+    }
+
+    /// <summary>The button beside a CPU seat that says how well it plays; pressing it moves to the next level.</summary>
+    Entity LevelButton(int seat) =>
+        World.Create(new Transform(new(988, RowTop + seat * RowHeight)), new Button(LevelText(seats[seat].Level), new(200, 42), e => ChangeLevel(e, seat)));
+
+    static string LevelText(CpuLevel level) => level switch
+    {
+        CpuLevel.Easy => "Easy (random)",
+        CpuLevel.Hard => "Hard",
+        _ => "Normal",
+    };
+
+    /// <summary>Moves a CPU seat to the next level: easy, normal, hard, then back to easy.</summary>
+    void ChangeLevel(Engine engine, int seat)
+    {
+        Sounds.Play(engine, Sfx.Click, 0.6f);
+        var level = (CpuLevel)(((int)seats[seat].Level + 1) % Enum.GetValues<CpuLevel>().Length);
+        seats[seat] = seats[seat] with { Level = level };
+        if (rows[seat].Level is { } button)
+        {
+            World.Set(button, World.Get<Button>(button) with { Text = LevelText(level) });
+        }
+    }
+
+    /// <summary>Moves a seat to the next look of tank.</summary>
+    void ChangeStyle(Engine engine, int seat)
+    {
+        Sounds.Play(engine, Sfx.Click, 0.6f);
+        var style = (TankStyle)(((int)seats[seat].Style + 1) % Enum.GetValues<TankStyle>().Length);
+        seats[seat] = seats[seat] with { Style = style };
+        var row = rows[seat];
+        World.Set(row.Style, World.Get<Button>(row.Style) with { Text = $"Tank: {style}" });
     }
 
     /// <summary>Moves a seat to the next colour in the palette that no other tank in play is using.</summary>
@@ -177,7 +218,6 @@ sealed class SetupScene : Scene
         seats[seat] = seats[seat] with { Color = next };
         var row = rows[seat];
         World.Set(row.Number, World.Get<Label>(row.Number) with { Color = Color.Hex(next) });
-        World.Set(row.Swatch, World.Get<Box>(row.Swatch) with { Color = Color.Hex(next) });
     }
 
     /// <summary>Switches a seat between a human and the computer; a name that was still the default follows along.</summary>
@@ -195,6 +235,12 @@ sealed class SetupScene : Scene
         };
         var row = rows[seat];
         World.Set(row.Kind, World.Get<Button>(row.Kind) with { Text = cpu ? "CPU" : "Human" });
+        // only CPU seats have a level button
+        if (row.Level is { } level)
+        {
+            World.Destroy(level);
+        }
+        rows[seat] = row with { Level = cpu ? LevelButton(seat) : null };
         World.Set(row.Name, World.Get<TextInput>(row.Name) with
         {
             Value = name,

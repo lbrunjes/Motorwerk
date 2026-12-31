@@ -7,7 +7,7 @@
     <AssemblyName>chess</AssemblyName>
     <RootNamespace>MotorwerkChess</RootNamespace>
     <AssemblyTitle>Motorwerk Chess</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Google Gemini</Authors>
     <Description>Classic 2D Chess with 4 distinct black-and-white sets, keyboard/gamepad support, and built-in AI.</Description>
   </PropertyGroup>

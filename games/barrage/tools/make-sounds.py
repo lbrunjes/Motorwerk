@@ -131,6 +131,17 @@ def sounds():
         "buy": (then(*(envelope(tone(0.05, f, duty=0.25), decay_power=0.5) for f in (880, 1320, 1760))), 0.45),
         "denied": (envelope(tone(0.2, 160, 140, duty=0.5), hold=0.6), 0.45),
         "tick": (envelope(tone(0.015, 2000, duty=0.5), decay_power=2), 0.2),
+        # aiming: a short grinding whirr of the turret turning
+        "aim": (envelope(mix((tone(0.06, 140, 170, "square", duty=0.3), 0.5, 0), (noise(0.06, smooth=0.6), 0.35, 0)),
+                         attack=0.004, hold=0.3, decay_power=1.5), 0.35),
+        # power: a bright rising blip, like charging up
+        "power": (envelope(tone(0.05, 520, 780, "triangle", curve=0.7), attack=0.003, decay_power=1.2), 0.35),
+        # a splitter breaking apart in the air: a crack and a sparkly chirp
+        "split": (envelope(mix((noise(0.12, smooth=0.3), 0.5, 0), (tone(0.25, 900, 1600, "sine", wobble=(25, 0.1)), 0.6, 0.02)),
+                           decay_power=1.3), 0.55),
+        # a parachute opening: a whoosh that snaps taut
+        "chute": (mix((envelope(noise(0.35, smooth=0.5, start_smooth=0.95), attack=0.15, decay_power=1.5), 0.6, 0),
+                      (envelope(mix((noise(0.08, smooth=0.3), 0.6, 0), (tone(0.08, 220, 160, "triangle"), 0.6, 0)), decay_power=2), 0.8, 0.22)), 0.6),
     }
 
 

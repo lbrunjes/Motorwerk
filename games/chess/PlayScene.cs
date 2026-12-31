@@ -8,6 +8,9 @@ sealed class PlayScene : Scene
     private const float BoardOriginX = 80f;
     private const float BoardOriginY = 40f;
     private const float TileSize = 80f;
+    // The sets are black and white, so red stands out on all of them for "you can take this piece".
+    private static readonly Color CaptureHighlight = Color.Hex("#d84a4a");
+    private static readonly Color CaptureCursorHighlight = Color.Hex("#ff8a80");
 
     private ChessBoard _board = ChessBoard.CreateStandard();
     private Square _cursor = new(4, 6);
@@ -366,9 +369,19 @@ sealed class PlayScene : Scene
                 var isLight = (file + rank) % 2 == 0;
                 var sqColor = isLight ? theme.LightSquare : theme.DarkSquare;
 
+                // A capture is marked by colouring the whole square: the piece's badge covers the middle, where the
+                // dot for a plain move would go, and leaves a red frame showing round it.
+                var target = _selectedMoves.FirstOrDefault(m => m.To == sq);
+                var isLegalDest = _selectedMoves.Any(m => m.To == sq);
+                var isCapture = isLegalDest && (_board[sq] is not null || target.IsEnPassant);
+
                 if (_selected == sq)
                 {
                     sqColor = theme.SelectedHighlight;
+                }
+                else if (isCapture)
+                {
+                    sqColor = _cursor == sq ? CaptureCursorHighlight : CaptureHighlight;
                 }
                 else if (_cursor == sq)
                 {
@@ -379,18 +392,7 @@ sealed class PlayScene : Scene
                     new Transform(new(x, y)),
                     new Box(new(TileSize, TileSize), sqColor, Layer: 1)));
 
-                // Legal move indicator dot
-                var isLegalDest = false;
-                foreach (var m in _selectedMoves)
-                {
-                    if (m.To == sq)
-                    {
-                        isLegalDest = true;
-                        break;
-                    }
-                }
-
-                if (isLegalDest)
+                if (isLegalDest && !isCapture)
                 {
                     _boardEntities.Add(World.Create(
                         new Transform(new(x + TileSize * 0.35f, y + TileSize * 0.35f)),
