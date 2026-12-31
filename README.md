@@ -89,6 +89,12 @@ that isn't sandboxed shows a warning first and needs a second press (**Run anywa
 process, so this is a code inspection, not an OS-level sandbox: it stops games reaching files or the network
 through ordinary C#, but deliberately crafted IL exploiting a runtime bug could still get past it.
 
+**Updates:** discover mode asks GitHub (in the background, once per run) for the latest Motorwerk release. If it is
+newer than the running engine, the top right corner says so, with the release's link and a **Download** button
+that opens it in the browser. Being offline just means no notice. Turn it off with `"checkForUpdates": false` in
+`motorwerk.json`; `"updateRepo"` says which repository to look at (default `lbrunjes/Motorwerk`). The request sends
+nothing but a `Motorwerk/<version>` User-Agent. Games can't use the update check, so it isn't a way round the sandbox.
+
 **Signatures:** discover mode shows each game's Authenticode signature (what Windows `signtool` adds):
 *Signed by X* (trusted), *Signed by X, not trusted* (e.g. self-signed), *Bad signature* (the file was changed
 after signing), or *Unsigned*. The check uses only built-in .NET crypto. It verifies the file hash, the signature

@@ -174,4 +174,14 @@ public class LogAndDiscoverTests
         world.Query<Button>().Single(b => b.A.Text == "Play").A.OnClick!(engine);
         Assert.That(engine.NextGame, Is.EqualTo(dir.File("a.dll")));
     }
+
+    [Test]
+    public void UpdateCheckReadsReleaseTags()
+    {
+        Assert.That(UpdateCheck.Parse("v0.1.7"), Is.EqualTo(new Version(0, 1, 7)));
+        Assert.That(UpdateCheck.Parse("1.2.0-beta+abc"), Is.EqualTo(new Version(1, 2, 0)));
+        Assert.That(UpdateCheck.Parse("V2"), Is.EqualTo(new Version(2, 0)));
+        Assert.That(UpdateCheck.Parse("nightly"), Is.Null);
+        Assert.That(UpdateCheck.Parse("v0.1.10") > UpdateCheck.Parse("0.1.9"), Is.True);
+    }
 }

@@ -136,7 +136,16 @@ public static class SdlPlatform
                     picking ? null : assets.GameFile("config.json") is { } defaults ? System.Text.Encoding.UTF8.GetString(defaults) : null),
                 SaveStore.ForGame(loaded.Game.Name),
                 audio)
-            { Log = new(loaded.Game.Name) };
+            {
+                Log = new(loaded.Game.Name),
+                OpenUrl = url =>
+                {
+                    if (!SDL.OpenURL(url))
+                    {
+                        Log.Warn($"Couldn't open {url}: {SDL.GetError()}");
+                    }
+                },
+            };
             var input = engine.Input;
             for (var i = 0; i < pads.Length; i++)
                 (input.Pads[i].Connected, input.Pads[i].Name) = (pads[i].Handle != 0, padNames[i] ?? "");
